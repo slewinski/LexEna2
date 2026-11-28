@@ -27,6 +27,7 @@ namespace LexEnaTrs.Views
         private bool savedManualAssignments;
         private BillingDistributionOfficeInput[] officeInputs;
         private readonly CultureInfo polish = new CultureInfo("pl-PL");
+        public event EventHandler CloseRequested;
 
         public BillingDistributionView(Guid batchId, int firma, string batchName)
         {
@@ -43,12 +44,41 @@ namespace LexEnaTrs.Views
             RefreshDistribution();
         }
 
+        private void Close_Click(object sender, RoutedEventArgs e)
+        {
+            RequestClose();
+        }
+
+        public void RequestClose()
+        {
+            if (BusyIndicator.IsBusy || confirmationOpen) return;
+            if (changedParameters)
+            {
+                confirmationOpen = true;
+                UpdateButton();
+                RadWindow.Confirm("Zmienione udziały nie zostały użyte do podziału. Zamknąć okno bez ich zapisania?", (s, args) =>
+                {
+                    confirmationOpen = false;
+                    UpdateButton();
+                    if (args.DialogResult == true && !BusyIndicator.IsBusy) RaiseCloseRequested();
+                });
+                return;
+            }
+            RaiseCloseRequested();
+        }
+
+        private void RaiseCloseRequested()
+        {
+            EventHandler handler = CloseRequested;
+            if (handler != null) handler(this, EventArgs.Empty);
+        }
+
         private void Refresh_Click(object sender, RoutedEventArgs e)
         {
             if (BusyIndicator.IsBusy || confirmationOpen) return;
             if (changedParameters)
             {
-                RadWindow.Confirm("Zmienione udziały nie zostały jeszcze użyte do podziału. Wczytać ostatnią zapisaną propozycję i odświeżyć statusy?",
+                RadWindow.Confirm("Zmienione udziały nie zostały jeszcze użyte do podziału. Wczytać ostatnią zapisaną propozycję i odświeżyć sprawy?",
                     (s, args) => { if (args.DialogResult == true) RefreshDistribution(); });
                 return;
             }
@@ -57,7 +87,7 @@ namespace LexEnaTrs.Views
 
         private void RefreshDistribution()
         {
-            BusyIndicator.BusyContent = "Odczyt statusów i zapisanego podziału...";
+            BusyIndicator.BusyContent = "Odczyt wykluczeń EZRM i zapisanego podziału...";
             BusyIndicator.IsBusy = true;
             UpdateButton();
             try
@@ -145,6 +175,53 @@ namespace LexEnaTrs.Views
             ParametersChanged(this, EventArgs.Empty);
         }
 
+        private void Report_Click(object sender, RoutedEventArgs e)
+        {
+            if (!CanGenerateReport) return;
+            Guid proposalId = distribution.ProposalId;
+            BusyIndicator.BusyContent = "Przygotowywanie raportu podziału paczki...";
+            BusyIndicator.IsBusy = true;
+            UpdateButton();
+            try
+            {
+                // Only the reviewed batch/proposal identifiers are sent. The report
+                // uses a server snapshot, shared by its preview and Excel export.
+                new LexEnaMeritumDomainContext().PrepareBillingDistributionReport(batchId, firma, proposalId, result =>
+                {
+                    BusyIndicator.IsBusy = false;
+                    UpdateButton();
+                    try
+                    {
+                        if (result.HasError)
+                        {
+                            result.MarkErrorAsHandled();
+                            throw result.Error;
+                        }
+                        if (String.IsNullOrWhiteSpace(result.Value) || result.Value.StartsWith("Błąd", StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidOperationException(String.IsNullOrWhiteSpace(result.Value) ? "Brak odpowiedzi z raportem paczki." : result.Value);
+                        Guid reportId;
+                        if (!Guid.TryParse(result.Value, out reportId) || reportId == Guid.Empty)
+                            throw new InvalidOperationException("Serwer zwrócił nieprawidłowy identyfikator raportu.");
+                        if (distribution == null || distribution.ProposalId != proposalId)
+                            throw new InvalidOperationException("Podział zmienił się podczas przygotowywania raportu. Otwórz raport ponownie.");
+                        new ReportWindow
+                        {
+                            Mode = 4100,
+                            StringArg = reportId.ToString(),
+                            Title = "Raport podziału paczki"
+                        }.Show();
+                    }
+                    catch (Exception ex) { ErrorWindow.CreateNew(ex, "Nie udało się otworzyć raportu podziału paczki."); }
+                }, null);
+            }
+            catch (Exception ex)
+            {
+                BusyIndicator.IsBusy = false;
+                UpdateButton();
+                ErrorWindow.CreateNew(ex, "Nie udało się przygotować raportu podziału paczki.");
+            }
+        }
+
         private void Approve_Click(object sender, RoutedEventArgs e)
         {
             if (!ApproveButton.IsEnabled || distribution == null) return;
@@ -158,7 +235,7 @@ namespace LexEnaTrs.Views
                 String.Join("\n", distribution.Offices.Where(o => assigned.Any(c => c.AssignedUnitId == o.UnitId))
                     .Select(o => o.Name + " — " + o.SymbolSprawWiena)),
                 resuming ? "Jeśli zapis już się zakończył, system odczyta jego wynik bez ponownego nadawania numerów."
-                    : "Sprawy otrzymają wskazane kancelarie oraz nowe sygnatury, z kolejnymi numerami w ramach symbolu, oddziału i roku. Serwer ponownie sprawdzi aktualne statusy i przypisania przed zapisem.");
+                    : "Sprawy otrzymają wskazane kancelarie oraz nowe sygnatury, z kolejnymi numerami w ramach symbolu, oddziału i roku. Serwer ponownie sprawdzi wykluczenia EZRM i przypisania przed zapisem.");
             confirmationOpen = true;
             UpdateButton();
             RadWindow.Confirm(new DialogParameters
@@ -236,7 +313,7 @@ namespace LexEnaTrs.Views
                 else if (manualRequest) ResultInfo.Text = "Zapisano ręczną zmianę kancelarii w propozycji LexEna. Bilans liczby spraw i kwot został zaktualizowany; pozostałe przypisania zachowano. Zapis do Wieny nastąpi po zatwierdzeniu podziału.";
                 else if (calculated) ResultInfo.Text = "Zapisano propozycję podziału przy paczce w LexEna. Sprawdź przypisania, symbole i kwoty, a następnie zatwierdź podział, aby zadekretować sprawy w Wienie. Zmiana udziałów i kliknięcie „Zaproponuj podział” obliczy nowy wynik.";
                 else if (value.HasSavedProposal) ResultInfo.Text = String.Format(polish,
-                    "Propozycja z {0:yyyy-MM-dd HH:mm}. Odczytano aktualne statusy z Wieny i pominięto niekwalifikujące się sprawy. Nie wykonano nowego podziału. Aby go przeliczyć, kliknij „Zaproponuj podział”.", value.CalculatedAt);
+                    "Propozycja z {0:yyyy-MM-dd HH:mm}. Odczytano aktualne dane z Wieny i pominięto sprawy wykluczone z podziału. Nie wykonano nowego podziału. Aby go przeliczyć, kliknij „Zaproponuj podział”.", value.CalculatedAt);
                 else ResultInfo.Text = "Wybrano wszystkie kancelarie dopuszczone w konfiguracji i ustawiono równe udziały. Podział nie został jeszcze wykonany. Uruchom go przyciskiem „Zaproponuj podział” po zakończeniu weryfikacji spraw w Wienie.";
                 if (!IsDistributionLocked && value.Offices.Length == 0) ResultInfo.Text = "Brak kancelarii dopuszczonych do przydziału. Uzupełnij mapowanie do Wieny i zaznacz „Uczestniczy w przydziale” w konfiguracji jednostek windykacji.";
                 if (addedManualOffice) ResultInfo.Text += " Nowo włączona kancelaria ma udziały 0%; przekazana jej sprawa jest uwzględniona w bilansie.";
@@ -368,7 +445,7 @@ namespace LexEnaTrs.Views
                 row.ManualAssignment = false;
                 row.ManualAssignedAt = null;
                 row.ManualAssignedBy = null;
-                row.DecreeSignature = null;
+                row.DecreeSignature = row.Decreed || row.ExcludedFromDistribution ? row.Signature : null;
                 row.DecreeSignatureIssue = null;
             }
             string error;
@@ -397,6 +474,7 @@ namespace LexEnaTrs.Views
         {
             bool idle = !BusyIndicator.IsBusy && !confirmationOpen;
             RefreshButton.IsEnabled = idle;
+            CloseButton.IsEnabled = idle;
             OfficesGrid.IsEnabled = CanEditDistribution;
             CalculateButton.IsEnabled = CanEditDistribution && distribution.Offices.Any(o => o.Selected) &&
                 distribution.Cases.Any(c => c.Eligible) && !distribution.Cases.Any(c => c.Eligible && !String.IsNullOrWhiteSpace(c.AssignmentBlockReason));
@@ -461,7 +539,7 @@ namespace LexEnaTrs.Views
         {
             return CanEditDistribution && !changedParameters && distribution.ApprovalState == "Planning" &&
                 distribution.HasSavedProposal && distribution.ProposalId != Guid.Empty && item != null &&
-                item.WienaCaseId > 0 && item.Eligible && item.StatusId == 85 && !item.Decreed &&
+                item.WienaCaseId > 0 && item.Eligible && !item.ExcludedFromDistribution && !item.Decreed &&
                 item.AssignedUnitId.HasValue &&
                 String.IsNullOrWhiteSpace(item.AssignmentBlockReason);
         }
@@ -491,16 +569,43 @@ namespace LexEnaTrs.Views
                 ManualOfficeInfo.Text = "Wczytano starszą propozycję podziału. Kliknij „Zaproponuj podział”, aby przygotować ją do ręcznych zmian i dekretacji.";
             else if (item == null)
                 ManualOfficeInfo.Text = "Zmiana dotyczy jednej sprawy i przelicza bilans kancelarii. Możesz wybrać dowolną kancelarię dopuszczoną w konfiguracji, również zamiast wskazanej przez historię dłużnika.";
-            else if (!item.Eligible || item.StatusId != 85 || item.Decreed)
+            else if (!item.Eligible || item.ExcludedFromDistribution || item.Decreed)
                 ManualOfficeInfo.Text = "Ta sprawa nie kwalifikuje się do ręcznej zmiany kancelarii w podziale.";
             else if (!String.IsNullOrWhiteSpace(item.AssignmentBlockReason))
                 ManualOfficeInfo.Text = item.AssignmentBlockReason;
             else if (!item.AssignedUnitId.HasValue)
                 ManualOfficeInfo.Text = "Sprawa nie ma aktualnego przypisania. Odśwież dane i ponownie zaproponuj podział.";
-            else if (item.FixedUnitId.HasValue || item.PreviousWienaCaseId.HasValue || item.PreviousWienaFirmaId.HasValue)
+            else if (!item.FixedUnitId.HasValue && (item.PreviousWienaCaseId.HasValue || item.PreviousWienaFirmaId.HasValue))
+                ManualOfficeInfo.Text = "Dotychczasowa kancelaria „" + item.PreviousOfficeName + "” nie uczestniczy w przydziale. Sprawa podlega zwykłemu podziałowi; możesz też ręcznie wybrać inną kancelarię z listy.";
+            else if (item.FixedUnitId.HasValue)
                 ManualOfficeInfo.Text = "Historia dłużnika wskazuje kancelarię „" + (item.PreviousOfficeName ?? item.AssignedOfficeName) + "”. Możesz ręcznie wybrać inną; historyczne powiązanie pozostanie widoczne w tabeli.";
             else
                 ManualOfficeInfo.Text = "Wybierz inną kancelarię dopuszczoną w konfiguracji i zapisz zmianę. Pozostałe sprawy zachowają swoje przypisania.";
+            UpdateReportButton();
+        }
+
+        private bool CanGenerateReport
+        {
+            get
+            {
+                return distribution != null && !BusyIndicator.IsBusy && !confirmationOpen && !approvalOutcomeUnknown &&
+                    !changedParameters && (distribution.ApprovalState == "Planning" || distribution.ApprovalState == "Approved") &&
+                    !SaveManualOfficeButton.IsEnabled;
+            }
+        }
+
+        private void UpdateReportButton()
+        {
+            if (ReportButton == null) return;
+            ReportButton.IsEnabled = CanGenerateReport;
+            string hint = "Podgląd raportu kancelarii i spraw wykluczonych EZRM. W oknie raportu wybierz eksport do Excela.";
+            if (changedParameters) hint = "Najpierw zaproponuj podział dla zmienionych udziałów albo odśwież ostatni zapisany podział.";
+            else if (SaveManualOfficeButton.IsEnabled) hint = "Najpierw zapisz ręczną zmianę kancelarii albo przywróć dotychczasowy wybór.";
+            else if (approvalOutcomeUnknown || (distribution != null && distribution.ApprovalState == "Processing"))
+                hint = "Najpierw odczytaj lub dokończ wynik dekretacji paczki.";
+            else if (distribution != null && !distribution.HasSavedProposal && distribution.ApprovalState == "Planning")
+                hint = "Raport pokaże sprawy oczekujące na podział i osobno wykluczone EZRM. Wygenerowanie raportu nie przydziela spraw.";
+            ToolTipService.SetToolTip(ReportButton, hint);
         }
 
         private bool IsDistributionLocked

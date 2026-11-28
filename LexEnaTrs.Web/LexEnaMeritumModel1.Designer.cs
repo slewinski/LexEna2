@@ -162,6 +162,17 @@ namespace LexEnaTrs.Web
     
         #region ObjectSet Properties
 
+        public ObjectSet<JednostkaWindykacjiPowiazana> JednostkaWindykacjiPowiazana
+        {
+            get
+            {
+                if (_JednostkaWindykacjiPowiazana == null)
+                    _JednostkaWindykacjiPowiazana = base.CreateObjectSet<JednostkaWindykacjiPowiazana>("JednostkaWindykacjiPowiazana");
+                return _JednostkaWindykacjiPowiazana;
+            }
+        }
+        private ObjectSet<JednostkaWindykacjiPowiazana> _JednostkaWindykacjiPowiazana;
+
         /// <summary>
         /// Dokumentacja metadanych jest niedostępna.
         /// </summary>
@@ -2694,6 +2705,11 @@ namespace LexEnaTrs.Web
         #endregion
 
         #region AddTo Methods
+
+        public void AddToJednostkaWindykacjiPowiazana(JednostkaWindykacjiPowiazana relatedOffice)
+        {
+            base.AddObject("JednostkaWindykacjiPowiazana", relatedOffice);
+        }
     
         /// <summary>
         /// Przestarzała metoda dodawania nowego obiektu do elementu EntitySet BillingImportBatch. metody .Add skojarzonej właściwości ObjectSet&lt;T&gt;.
@@ -4159,6 +4175,56 @@ namespace LexEnaTrs.Web
     #endregion
 
     #region Entities
+
+    [EdmEntityTypeAttribute(NamespaceName="LexEnaModel", Name="JednostkaWindykacjiPowiazana")]
+    [Serializable()]
+    [DataContractAttribute(IsReference=true)]
+    public partial class JednostkaWindykacjiPowiazana : EntityObject
+    {
+        public static JednostkaWindykacjiPowiazana CreateJednostkaWindykacjiPowiazana(int wienaFirmaId, int jednostkaWindykacjiId)
+        {
+            return new JednostkaWindykacjiPowiazana { WienaFirmaId = wienaFirmaId, JednostkaWindykacjiId = jednostkaWindykacjiId };
+        }
+
+        [EdmScalarPropertyAttribute(EntityKeyProperty=true, IsNullable=false)]
+        [DataMemberAttribute()]
+        public int WienaFirmaId
+        {
+            get { return _WienaFirmaId; }
+            set
+            {
+                if (_WienaFirmaId != value)
+                {
+                    OnWienaFirmaIdChanging(value);
+                    ReportPropertyChanging("WienaFirmaId");
+                    _WienaFirmaId = StructuralObject.SetValidValue(value);
+                    ReportPropertyChanged("WienaFirmaId");
+                    OnWienaFirmaIdChanged();
+                }
+            }
+        }
+        private int _WienaFirmaId;
+        partial void OnWienaFirmaIdChanging(int value);
+        partial void OnWienaFirmaIdChanged();
+
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=false)]
+        [DataMemberAttribute()]
+        public int JednostkaWindykacjiId
+        {
+            get { return _JednostkaWindykacjiId; }
+            set
+            {
+                OnJednostkaWindykacjiIdChanging(value);
+                ReportPropertyChanging("JednostkaWindykacjiId");
+                _JednostkaWindykacjiId = StructuralObject.SetValidValue(value);
+                ReportPropertyChanged("JednostkaWindykacjiId");
+                OnJednostkaWindykacjiIdChanged();
+            }
+        }
+        private int _JednostkaWindykacjiId;
+        partial void OnJednostkaWindykacjiIdChanging(int value);
+        partial void OnJednostkaWindykacjiIdChanged();
+    }
 
     /// <summary>
     /// Dokumentacja metadanych jest niedostępna.

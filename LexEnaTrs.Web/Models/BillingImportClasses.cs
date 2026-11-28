@@ -165,6 +165,24 @@ namespace LexEnaTrs.Web.Models
         public bool CanImport { get; set; }
         public int WienaCaseId { get; set; }
         public decimal BatchAmount { get; set; }
+        // Read from the current Wiena record for the package display; never trusted
+        // as input to an import, exclusion or distribution operation.
+        public bool ExcludedFromDistribution { get; set; }
+        public bool CanExcludeFromDistribution { get; set; }
+        public string CurrentWienaSignature { get; set; }
+
+        private bool selectedForExclusion;
+        [System.Xml.Serialization.XmlIgnore]
+        public bool SelectedForExclusion
+        {
+            get { return selectedForExclusion; }
+            set
+            {
+                if (selectedForExclusion == value) return;
+                selectedForExclusion = value;
+                OnPropertyChanged("SelectedForExclusion");
+            }
+        }
 
         private int czyUstawoweField;
         private bool czy_okField;

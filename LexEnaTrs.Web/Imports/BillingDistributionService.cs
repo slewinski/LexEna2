@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
+using System.Data.EntityClient;
+using System.Data.Objects;
 using System.Data.SqlClient;
 using System.Linq;
 using System.ServiceModel.DomainServices.Server;
@@ -13,8 +15,6 @@ namespace LexEnaTrs.Web
 {
     public partial class LexEnaMeritumDomainService
     {
-        private const int DistributionWaitingStatusId = 85;
-
         [Invoke, RequiresAuthentication]
         public string GetBillingDistributionSymbols(int firma)
         {
@@ -54,7 +54,8 @@ namespace LexEnaTrs.Web
 
         private static BillingDistributionSymbol[] BuildDistributionSymbolChoices(IEnumerable<DistributionSymbolChoiceRow> rows)
         {
-            return rows.Where(r => !String.IsNullOrWhiteSpace(r.Symbol) && r.Symbol.Trim().Length <= 10)
+            return rows.Where(r => !String.IsNullOrWhiteSpace(r.Symbol) && r.Symbol.Trim().Length <= 10 &&
+                    !String.Equals(r.Symbol.Trim(), BillingDistributionExclusionSymbol, StringComparison.OrdinalIgnoreCase))
                 .GroupBy(r => r.Symbol.Trim(), StringComparer.OrdinalIgnoreCase)
                 .Select(g =>
                 {
@@ -95,27 +96,38 @@ namespace LexEnaTrs.Web
             {
                 ValidateDistributionRequest(unitIds, countPercents, amountPercents);
                 BillingImportBatch batch = FindDistributionBatch(batchId, firma);
-                if (batch.DistributionState != "Planning")
-                    throw new InvalidOperationException("Podział jest zatwierdzony lub w trakcie dekretacji. Nie można go przeliczyć.");
-                // Always reload the Wiena statuses and office configuration before calculating.
-                BillingDistribution distribution = LoadBillingDistribution(batch, firma);
-                ApplyDistributionPercentages(distribution, unitIds, countPercents, amountPercents);
-                BillingDistributionAllocator.Allocate(distribution);
-                distribution.CalculatedAt = DateTime.Now;
-                distribution.HasSavedProposal = true;
-                distribution.ProposalId = Guid.NewGuid();
-                distribution.ApprovalState = "Planning";
-                LoadDistributionSignaturePreview(distribution);
-                SetDistributionApprovalAvailability(distribution, null);
-                string xml = Utils.SerializeToString(distribution, typeof(BillingDistribution));
-                int changed = ObjectContext.ExecuteStoreCommand(
-                    "UPDATE dbo.BillingImportBatch SET DistributionXml = @xml, DistributionUpdatedAt = @updated WHERE Id = @id AND Firma = @firma AND Status IN (N'Completed', N'Partial') AND DistributionState = N'Planning' " +
-                    "AND (DistributionXml = @original OR (DistributionXml IS NULL AND @original IS NULL))",
-                    new SqlParameter("@xml", SqlDbType.NVarChar, -1) { Value = xml },
-                    new SqlParameter("@updated", distribution.CalculatedAt), new SqlParameter("@id", batchId), new SqlParameter("@firma", firma),
-                    XmlParameter("@original", batch.DistributionXml));
-                if (changed != 1) throw new InvalidOperationException("Nie udało się zapisać propozycji podziału. Odśwież paczkę.");
-                return xml;
+                var connection = (EntityConnection)ObjectContext.Connection;
+                if (connection.State != ConnectionState.Open) connection.Open();
+                // Serialize the full read/calculate/save with EZRM exclusions, including
+                // the first proposal (where both old and invalidated XML would be null).
+                using (var transaction = connection.BeginTransaction(IsolationLevel.Serializable))
+                {
+                    ObjectContext.ExecuteStoreCommand(
+                        "SELECT Id FROM dbo.BillingImportBatch WITH (UPDLOCK, HOLDLOCK) WHERE Id = @id AND Firma = @firma",
+                        new SqlParameter("@id", batchId), new SqlParameter("@firma", firma));
+                    ObjectContext.Refresh(RefreshMode.StoreWins, batch);
+                    if (batch.DistributionState != "Planning")
+                        throw new InvalidOperationException("Podział jest zatwierdzony lub w trakcie dekretacji. Nie można go przeliczyć.");
+                    BillingDistribution distribution = LoadBillingDistribution(batch, firma);
+                    ApplyDistributionPercentages(distribution, unitIds, countPercents, amountPercents);
+                    BillingDistributionAllocator.Allocate(distribution);
+                    distribution.CalculatedAt = DateTime.Now;
+                    distribution.HasSavedProposal = true;
+                    distribution.ProposalId = Guid.NewGuid();
+                    distribution.ApprovalState = "Planning";
+                    LoadDistributionSignaturePreview(distribution);
+                    SetDistributionApprovalAvailability(distribution, null);
+                    string xml = Utils.SerializeToString(distribution, typeof(BillingDistribution));
+                    int changed = ObjectContext.ExecuteStoreCommand(
+                        "UPDATE dbo.BillingImportBatch SET DistributionXml = @xml, DistributionUpdatedAt = @updated WHERE Id = @id AND Firma = @firma AND Status IN (N'Completed', N'Partial') AND DistributionState = N'Planning' " +
+                        "AND (DistributionXml = @original OR (DistributionXml IS NULL AND @original IS NULL))",
+                        new SqlParameter("@xml", SqlDbType.NVarChar, -1) { Value = xml },
+                        new SqlParameter("@updated", distribution.CalculatedAt), new SqlParameter("@id", batchId), new SqlParameter("@firma", firma),
+                        XmlParameter("@original", batch.DistributionXml));
+                    if (changed != 1) throw new InvalidOperationException("Nie udało się zapisać propozycji podziału. Odśwież paczkę.");
+                    transaction.Commit();
+                    return xml;
+                }
             }
             catch (Exception ex) { return BatchError(ex); }
         }
@@ -154,6 +166,17 @@ namespace LexEnaTrs.Web
                         Name = u.Nazwa ?? String.Empty, Selected = true,
                         SymbolSprawWiena = (u.SymbolSprawWiena ?? String.Empty).Trim()
                     }).ToArray();
+                var relatedOffices = new List<JednostkaWindykacjiPowiazana>();
+                int[] unitIds = offices.Select(o => o.UnitId).ToArray();
+                for (int offset = 0; offset < unitIds.Length; offset += 500)
+                {
+                    int[] ids = unitIds.Skip(offset).Take(500).ToArray();
+                    relatedOffices.AddRange(ObjectContext.JednostkaWindykacjiPowiazana
+                        .Where(r => ids.Contains(r.JednostkaWindykacjiId)).ToList());
+                }
+                var relatedByUnit = relatedOffices.ToLookup(r => r.JednostkaWindykacjiId, r => r.WienaFirmaId);
+                foreach (BillingDistributionOffice office in offices)
+                    office.RelatedWienaFirmaIds = relatedByUnit[office.UnitId].OrderBy(id => id).ToArray();
                 ValidateDistributionSymbols(wiena, batch, offices);
 
                 Dictionary<int, BillingDistributionCase> imported = cases.Where(c => c.WienaCaseId > 0).ToDictionary(c => c.WienaCaseId);
@@ -163,7 +186,7 @@ namespace LexEnaTrs.Web
                 for (int offset = 0; offset < caseIds.Length; offset += 500)
                 {
                     int[] chunk = caseIds.Skip(offset).Take(500).ToArray();
-                    var currentCases = QueryDistributionWienaCases(wiena.sprawa, wiena.firma, chunk).ToList();
+                    var currentCases = QueryDistributionWienaCases(wiena.sprawa, wiena.firma, wiena.symbol, chunk).ToList();
                     Dictionary<int, status_spr> statuses = wiena.status_spr
                         .Where(s => chunk.Contains(s.id_sprawy) && s.czyus == 0).ToList()
                         .GroupBy(s => s.id_sprawy).ToDictionary(g => g.Key, g => GetCurrentDistributionStatus(g));
@@ -171,6 +194,7 @@ namespace LexEnaTrs.Web
                     {
                         BillingDistributionCase item = imported[actual.Id];
                         item.Signature = actual.Signature ?? item.Signature;
+                        item.ExcludedFromDistribution = actual.ExcludedFromDistribution;
                         status_spr latest;
                         if (statuses.TryGetValue(actual.Id, out latest) && latest != null)
                         {
@@ -199,10 +223,11 @@ namespace LexEnaTrs.Web
             public string Signature { get; set; }
             public int Deleted { get; set; }
             public int? Firma { get; set; }
+            public bool ExcludedFromDistribution { get; set; }
         }
 
         private static IQueryable<DistributionWienaCase> QueryDistributionWienaCases(
-            IQueryable<sprawa> allCases, IQueryable<firma> firms, int[] caseIds)
+            IQueryable<sprawa> allCases, IQueryable<firma> firms, IQueryable<symbol> symbols, int[] caseIds)
         {
             // In Wiena.edmx, sprawa.firma is mapped through id_rejon. The owner
             // used by the importer is id_firmy, so this join must be explicit.
@@ -210,10 +235,14 @@ namespace LexEnaTrs.Web
                    where caseIds.Contains(current.ident)
                    join owner in firms on current.id_firmy equals owner.ident into owners
                    from owner in owners.DefaultIfEmpty()
+                   join caseSymbol in symbols on current.id_symbol equals (int?)caseSymbol.ident into caseSymbols
+                   from caseSymbol in caseSymbols.DefaultIfEmpty()
                    select new DistributionWienaCase
                    {
                        Id = current.ident, Signature = current.sygnatura, Deleted = current.czyus,
-                       Firma = owner == null ? (int?)null : owner.typ_firmy
+                       Firma = owner == null ? (int?)null : owner.typ_firmy,
+                       ExcludedFromDistribution = caseSymbol != null && caseSymbol.oznaczenie != null &&
+                           caseSymbol.oznaczenie.Trim().ToUpper() == BillingDistributionExclusionSymbol
                    };
         }
 
@@ -226,10 +255,8 @@ namespace LexEnaTrs.Web
                 item.ExclusionReason = "Sprawa należy do innej firmy w Wienie.";
             else if (caseDeleted != 0)
                 item.ExclusionReason = "Sprawa została usunięta w Wienie.";
-            else if (!item.StatusId.HasValue)
-                item.ExclusionReason = "Brak aktualnego statusu sprawy w Wienie.";
-            else if (item.StatusId != DistributionWaitingStatusId)
-                item.ExclusionReason = "Aktualny status Wieny jest inny niż 85.";
+            else if (item.ExcludedFromDistribution)
+                item.ExclusionReason = "Sprawa wykluczona z podziału — symbol EZRM w Wienie.";
             else if (item.Amount < 0m)
                 item.ExclusionReason = "Saldo należności z XML jest ujemne; wymagana weryfikacja.";
             else
@@ -276,8 +303,8 @@ namespace LexEnaTrs.Web
             BillingDistributionAllocator.ValidatePercentages(distribution);
         }
 
-        // Match the status selection used throughout ImportValidators: no date cutoff,
-        // newest non-deleted row by effective date, then by identity for equal dates.
+        // Status is informational only; it never determines distribution eligibility.
+        // Show the newest non-deleted row, then use identity for equal dates.
         private static status_spr GetCurrentDistributionStatus(IEnumerable<status_spr> history)
         {
             return history.Where(s => s.czyus == 0).OrderByDescending(s => s.od_dnia)
@@ -357,7 +384,7 @@ namespace LexEnaTrs.Web
             foreach (BillingDistributionCase item in current.Cases)
             {
                 BillingDistributionCase previous;
-                if (item.Eligible && String.IsNullOrWhiteSpace(item.AssignmentBlockReason) &&
+                if (item.Eligible && !item.ExcludedFromDistribution && String.IsNullOrWhiteSpace(item.AssignmentBlockReason) &&
                     savedCases.TryGetValue(item.WienaCaseId, out previous) && previous.AssignedUnitId.HasValue &&
                     restorableUnits.Contains(previous.AssignedUnitId.Value) &&
                     (!item.FixedUnitId.HasValue || item.FixedUnitId == previous.AssignedUnitId ||

@@ -11,6 +11,22 @@ namespace LexEnaTrs.Web
     using System.ServiceModel.DomainServices.Server;
 
 
+    [MetadataType(typeof(JednostkaWindykacjiPowiazana.JednostkaWindykacjiPowiazanaMetadata))]
+    public partial class JednostkaWindykacjiPowiazana
+    {
+        internal sealed class JednostkaWindykacjiPowiazanaMetadata
+        {
+            private JednostkaWindykacjiPowiazanaMetadata() { }
+
+            [Key]
+            [Range(1, Int32.MaxValue)]
+            public int WienaFirmaId { get; set; }
+
+            [Range(1, Int32.MaxValue)]
+            public int JednostkaWindykacjiId { get; set; }
+        }
+    }
+
     [MetadataType(typeof(BillingImportBatch.BillingImportBatchMetadata))]
     public partial class BillingImportBatch
     {

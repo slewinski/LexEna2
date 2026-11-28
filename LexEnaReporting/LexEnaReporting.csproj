@@ -69,6 +69,12 @@
     <Reference Include="Telerik.Reporting.OpenXmlRendering, Version=10.2.16.1025, Culture=neutral, PublicKeyToken=a9d7983dfcc261be, processorArchitecture=MSIL" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BillingDistribution\BillingDistributionReport.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="BillingDistribution\BillingDistributionReport.Designer.cs">
+      <DependentUpon>BillingDistributionReport.cs</DependentUpon>
+    </Compile>
     <Compile Include="EOB\BezUz2\BezUz2.cs">
       <SubType>Component</SubType>
     </Compile>

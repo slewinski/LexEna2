@@ -32,6 +32,8 @@ namespace LexEnaTrs.Web.Models
     {
         public int UnitId { get; set; }
         public int WienaFirmaId { get; set; }
+        // Historical offices resolve to this unit; they are not allocation destinations.
+        public int[] RelatedWienaFirmaIds { get; set; }
         public string Name { get; set; }
         public string SymbolSprawWiena { get; set; }
         public string SymbolIssue { get; set; }
@@ -60,6 +62,7 @@ namespace LexEnaTrs.Web.Models
         public int? StatusId { get; set; }
         public string StatusName { get; set; }
         public bool Eligible { get; set; }
+        public bool ExcludedFromDistribution { get; set; }
         public string ExclusionReason { get; set; }
         public int? AssignedUnitId { get; set; }
         public string AssignedOfficeName { get; set; }
@@ -71,6 +74,7 @@ namespace LexEnaTrs.Web.Models
         public int? PreviousWienaFirmaId { get; set; }
         public string PreviousSignature { get; set; }
         public string PreviousOfficeName { get; set; }
+        public string[] HistoryMatchTypes { get; set; }
         public string AssignmentReason { get; set; }
         public string AssignmentBlockReason { get; set; }
         public bool IsFixedAssignment { get { return FixedUnitId.HasValue && !ManualAssignment; } }
@@ -186,7 +190,7 @@ namespace LexEnaTrs.Web.Models
             {
                 BillingDistributionOffice office;
                 if (!item.Eligible || !item.AssignedUnitId.HasValue || !String.IsNullOrWhiteSpace(item.AssignmentBlockReason) ||
-                    HasUnresolvedHistory(item) || (!item.ManualAssignment && item.FixedUnitId.HasValue && item.AssignedUnitId != item.FixedUnitId) ||
+                    (!item.ManualAssignment && item.FixedUnitId.HasValue && item.AssignedUnitId != item.FixedUnitId) ||
                     !selected.TryGetValue(item.AssignedUnitId.Value, out office))
                 {
                     ClearAssignment(item);
@@ -200,11 +204,6 @@ namespace LexEnaTrs.Web.Models
                 office.AmountDeviation = office.TotalAmount - office.TargetAmount;
         }
 
-        private static bool HasUnresolvedHistory(BillingDistributionCase item)
-        {
-            return !item.FixedUnitId.HasValue && (item.PreviousWienaCaseId.HasValue || item.PreviousWienaFirmaId.HasValue);
-        }
-
         private static void ValidateFixedAssignments(BillingDistributionCase[] cases, BillingDistributionOffice[] offices)
         {
             HashSet<int> selected = new HashSet<int>(offices.Select(o => o.UnitId));
@@ -212,8 +211,8 @@ namespace LexEnaTrs.Web.Models
             {
                 if (!String.IsNullOrWhiteSpace(item.AssignmentBlockReason))
                     throw new InvalidOperationException("Sprawa " + item.Signature + ": " + item.AssignmentBlockReason);
-                if (HasUnresolvedHistory(item))
-                    throw new InvalidOperationException("Sprawa " + item.Signature + ": uzupełnij mapowanie dotychczasowej kancelarii przed podziałem.");
+                // Previous case identifiers are informational when its office is not
+                // a configured participant. Only FixedUnitId constrains allocation.
                 if (item.FixedUnitId.HasValue && !selected.Contains(item.FixedUnitId.Value))
                     throw new InvalidOperationException("Sprawa " + item.Signature + ": dotychczasowa kancelaria musi uczestniczyć w podziale tej paczki.");
             }
@@ -444,6 +443,7 @@ namespace LexEnaTrs.Web.Models
             foreach (BillingDistributionCase item in data.Cases)
             {
                 if (item == null) throw new InvalidOperationException("Lista spraw zawiera pustą pozycję.");
+                if (item.ExcludedFromDistribution) item.Eligible = false;
                 if (item.Eligible && item.Amount < 0m) throw new InvalidOperationException("Kwota sprawy do podziału nie może być ujemna.");
                 if (item.WienaCaseId < 0 || item.BatchRowNumber < 0 ||
                     (item.WienaCaseId == 0 && (item.BatchRowNumber == 0 || !rowNumbers.Add(item.BatchRowNumber))) ||
@@ -459,7 +459,7 @@ namespace LexEnaTrs.Web.Models
             item.ManualAssignment = false;
             item.ManualAssignedAt = null;
             item.ManualAssignedBy = null;
-            item.DecreeSignature = null;
+            item.DecreeSignature = item.ExcludedFromDistribution || item.Decreed ? item.Signature : null;
             item.DecreeSignatureIssue = null;
         }
 

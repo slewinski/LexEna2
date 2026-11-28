@@ -30,8 +30,8 @@
                     <StackPanel Grid.Row="1" Margin="0,0,0,8">
                         <StackPanel Orientation="Horizontal">
                             <telerik:RadButton Content="Nowa paczka" Click="NewBatch_Click" Margin="0,0,6,0" Padding="8,4" />
-                            <telerik:RadButton Content="Odśwież" Click="Refresh_Click" Margin="0,0,6,0" Padding="8,4" />
-                            <telerik:RadButton Content="Otwórz" Click="OpenBatch_Click" Padding="8,4" />
+                            <telerik:RadButton Content="Odśwież" Click="Refresh_Click" Padding="8,4"
+                                ToolTipService.ToolTip="Przeładuj listę paczek i aktualnie otwartą paczkę." />
                         </StackPanel>
                         <telerik:RadButton x:Name="DeleteBatchButton" Content="Usuń paczkę" Click="DeleteBatch_Click"
                             IsEnabled="False" HorizontalAlignment="Left" Margin="0,6,0,0" Padding="8,4"
@@ -108,13 +108,24 @@
                     </ContentControl>
                     <TextBlock x:Name="BatchInfo" Grid.Row="1" TextWrapping="Wrap" Margin="0,4,0,8" />
                     <Border Grid.Row="2" Background="#FFF0F5FA" Padding="8" Margin="0,0,0,8">
-                        <TextBlock x:Name="StateInfo" TextWrapping="Wrap"
-                            Text="Nadaj paczce własne oznaczenie i wybierz sygnaturę poczekalni. Paczka zostanie zachowana po wczytaniu XML." />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="StateInfo" TextWrapping="Wrap" VerticalAlignment="Center"
+                                Text="Nadaj paczce własne oznaczenie i wybierz sygnaturę poczekalni. Paczka zostanie zachowana po wczytaniu XML." />
+                            <telerik:RadButton x:Name="ToggleCaseDetailsButton" Grid.Column="1"
+                                Content="Pokaż należności" Click="ToggleCaseDetails_Click" IsEnabled="False"
+                                Margin="12,0,0,0" Padding="8,4" VerticalAlignment="Center"
+                                ToolTipService.ToolTip="Pokaż lub zwiń należności zaznaczonej sprawy." />
+                        </Grid>
                     </Border>
                     <telerik:RadGridView x:Name="CasesGrid" Grid.Row="3" AutoGenerateColumns="False"
                         ShowGroupPanel="False" RowIndicatorVisibility="Collapsed" SelectionMode="Single"
                         IsSynchronizedWithCurrentItem="False" CanUserInsertRows="False" CanUserDeleteRows="False"
-                        RowDetailsVisibilityMode="VisibleWhenSelected" CellEditEnded="CasesGrid_CellEditEnded">
+                        RowDetailsVisibilityMode="VisibleWhenSelected" CellEditEnded="CasesGrid_CellEditEnded"
+                        SelectionChanged="CasesGrid_SelectionChanged">
                         <telerik:RadGridView.RowDetailsTemplate>
                             <DataTemplate>
                                 <telerik:RadGridView ItemsSource="{Binding Odbiorca.Obciazenia}" IsReadOnly="True"
@@ -130,10 +141,21 @@
                             </DataTemplate>
                         </telerik:RadGridView.RowDetailsTemplate>
                         <telerik:RadGridView.Columns>
+                            <telerik:GridViewColumn Header="Wyklucz" Width="70" IsFilterable="False">
+                                <telerik:GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding SelectedForExclusion, Mode=TwoWay}"
+                                            IsEnabled="{Binding CanExcludeFromDistribution}" HorizontalAlignment="Center"
+                                            ToolTipService.ToolTip="Zaznacz sprawę do przeniesienia na sygnaturę EZRM i wykluczenia z podziału." />
+                                    </DataTemplate>
+                                </telerik:GridViewColumn.CellTemplate>
+                            </telerik:GridViewColumn>
                             <telerik:GridViewCheckBoxColumn Header="Wpisać?" DataMemberBinding="{Binding czyrej, Mode=TwoWay}"
                                 AutoSelectOnEdit="True" EditTriggers="CellClick" />
                             <telerik:GridViewCheckBoxColumn Header="W Wienie" DataMemberBinding="{Binding czy_ok}" IsReadOnly="True" />
                             <telerik:GridViewDataColumn Header="Sygnatura poczekalni" DataMemberBinding="{Binding sygn_obciaz}" IsReadOnly="True" />
+                            <telerik:GridViewDataColumn Header="Aktualna sygnatura Wiena" DataMemberBinding="{Binding CurrentWienaSignature}" IsReadOnly="True" Width="175" />
+                            <telerik:GridViewCheckBoxColumn Header="Wykluczona z podziału" DataMemberBinding="{Binding ExcludedFromDistribution}" IsReadOnly="True" Width="145" />
                             <telerik:GridViewDataColumn Header="Nr ewidencyjny" DataMemberBinding="{Binding Odbiorca.Nr_ewidencyjny}" IsReadOnly="True" />
                             <telerik:GridViewDataColumn Header="Dłużnik" DataMemberBinding="{Binding Odbiorca.Nazwa}" IsReadOnly="True" Width="200" />
                             <telerik:GridViewDataColumn Header="Kwota należności" DataMemberBinding="{Binding BatchAmount}" DataFormatString="{}{0:N2}" IsReadOnly="True" />
@@ -150,9 +172,15 @@
                         <TextBlock x:Name="Summary" TextWrapping="Wrap" Margin="0,0,0,8" />
                         <TextBlock Text="Zapis wyboru zachowuje zaznaczenia i odsetki w LexEna. Utworzenie spraw dodaje je do poczekalni Wieny i zamyka paczkę. Nie wymaga wcześniejszego kliknięcia zapisu wyboru."
                             TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <StackPanel x:Name="ExclusionActions" Margin="0,0,0,8" Visibility="Collapsed">
+                            <TextBlock Text="Zaznacz „Wyklucz” przy sprawach, które nie mają trafić do kancelarii. Przycisk nada im w Wienie kolejne sygnatury EZRM. Status sprawy nie decyduje o podziale."
+                                TextWrapping="Wrap" Margin="0,0,0,5" />
+                            <telerik:RadButton x:Name="ExcludeCasesButton" Content="Wyklucz z podziału" Click="ExcludeCases_Click"
+                                HorizontalAlignment="Right" IsEnabled="False" Padding="10,5" />
+                        </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <telerik:RadButton x:Name="DistributionButton" Content="Podział na kancelarie..." Click="Distribution_Click"
-                                ToolTipService.ToolTip="Odczytuje statusy Wieny i otwiera podział spraw z paczki między kancelarie."
+                                ToolTipService.ToolTip="Odczytuje wykluczenia EZRM z Wieny i otwiera podział spraw z paczki między kancelarie."
                                 IsEnabled="False" Padding="10,5" Margin="0,0,8,0" />
                             <telerik:RadButton x:Name="SaveDraftButton" Content="Zapisz wybór (LexEna)" Click="SaveDraft_Click"
                                 ToolTipService.ToolTip="Zachowuje zaznaczenia spraw i odsetki do późniejszej pracy. Nie tworzy spraw w Wienie."

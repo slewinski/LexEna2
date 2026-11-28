@@ -1,11 +1,29 @@
 ﻿using System;
 using System.Net;
+using System.Collections.Generic;
 
 
 namespace LexEnaTrs
 {
     public static class EPUCalc
     {
+        internal static void UzupelnijOpisyNotOdsetkowych(IEnumerable<typDowod> notyOdsetkowe, int? rodzajOdsetek)
+        {
+            string opisNaliczenia = "naliczona w wysokości odsetek ustawowych za opóźnienie";
+            switch (rodzajOdsetek)
+            {
+                case 15: // transakcje handlowe
+                case 16: // transakcje handlowe z okresem przejściowym
+                case 17:
+                case 18: // transakcje z podmiotem leczniczym
+                case 20:
+                    opisNaliczenia += " w transakcjach handlowych";
+                    break;
+            }
+
+            foreach (var nota in notyOdsetkowe)
+                nota.Opis = nota.Opis.Replace("naliczona", opisNaliczenia);
+        }
 
         public static decimal countProwizja(decimal kwota)
         {

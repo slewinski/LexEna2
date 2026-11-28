@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
     Loaded="UserControl_Loaded">
-    <telerik:RadBusyIndicator x:Name="BusyIndicator" BusyContent="Odczyt statusów i przygotowanie podziału...">
+    <telerik:RadBusyIndicator x:Name="BusyIndicator" BusyContent="Odczyt spraw i przygotowanie podziału...">
         <Grid Background="White" Margin="12">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -13,22 +13,18 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <StackPanel Margin="0,0,0,8">
-                <TextBlock x:Name="BatchTitle" FontSize="17" FontWeight="Bold" TextWrapping="Wrap" />
-                <TextBlock Margin="0,5,0,0" TextWrapping="Wrap"
-                    Text="Do podziału kwalifikują się wyłącznie sprawy z aktualnym statusem Wieny 85. Pozostałe sprawy są wyszarzone i nie wpływają na liczbę ani wartość przydziału." />
-                <TextBlock Margin="0,4,0,0" TextWrapping="Wrap"
-                    Text="Kwota podziału to suma należności do zapłaty z XML paczki. Najpierw zaproponuj podział, a po sprawdzeniu wyniku zatwierdź go i zadekretuj sprawy w Wienie." />
-                <TextBlock Margin="0,4,0,0" TextWrapping="Wrap"
-                    Text="Automatyczny podział przypisuje znanego dłużnika do kancelarii z jego najnowszej wcześniejszej sprawy. Przed zatwierdzeniem możesz ręcznie wybrać inną kancelarię; zmiana wchodzi do bilansu." />
-            </StackPanel>
+            <TextBlock x:Name="BatchTitle" FontSize="13" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6" />
             <StackPanel Grid.Row="1" Margin="0,0,0,8">
                 <StackPanel Orientation="Horizontal">
-                    <telerik:RadButton x:Name="RefreshButton" Content="Odśwież statusy i zapisany podział" Padding="10,5" Click="Refresh_Click" Margin="0,0,8,0" />
+                    <telerik:RadButton x:Name="RefreshButton" Content="Odśwież sprawy i zapisany podział" Padding="10,5" Click="Refresh_Click" Margin="0,0,8,0" />
                     <telerik:RadButton x:Name="EqualButton" Content="Ustaw równe udziały" Padding="10,5" Click="Equal_Click" Margin="0,0,8,0" IsEnabled="False" />
                     <telerik:RadButton x:Name="CalculateButton" Content="Zaproponuj podział" Padding="10,5" Click="Calculate_Click" IsEnabled="False" />
                 </StackPanel>
-                <telerik:RadButton x:Name="ApproveButton" Content="Zatwierdź i zadekretuj w Wienie" Padding="10,5" Click="Approve_Click" HorizontalAlignment="Left" Margin="0,6,0,0" IsEnabled="False" />
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <telerik:RadButton x:Name="ApproveButton" Content="Zatwierdź i zadekretuj w Wienie" Padding="10,5" Click="Approve_Click" IsEnabled="False" />
+                    <telerik:RadButton x:Name="ReportButton" Content="Raport podziału / Excel" Padding="10,5" Click="Report_Click" Margin="8,0,0,0" IsEnabled="False"
+                        ToolTipService.ToolTip="Otwórz raport kancelarii i spraw wykluczonych EZRM. W oknie raportu wybierz eksport do Excela." />
+                </StackPanel>
             </StackPanel>
             <StackPanel Grid.Row="2" Margin="0,0,0,8">
                 <TextBlock Text="Kancelarie uczestniczące w podziale" FontWeight="Bold" />
@@ -100,17 +96,16 @@
                     </telerik:GridViewColumn>
                     <telerik:GridViewCheckBoxColumn Header="W bilansie" DataMemberBinding="{Binding Eligible}" Width="80" />
                     <telerik:GridViewDataColumn Header="Sygnatura Wiena" DataMemberBinding="{Binding DecreeSignature}" Width="130" />
+                    <telerik:GridViewDataColumn Header="Proponowana kancelaria" DataMemberBinding="{Binding AssignedOfficeName}" Width="190" />
+                    <telerik:GridViewDataColumn Header="Kwota należności" DataMemberBinding="{Binding Amount}" DataFormatString="{}{0:N2}" Width="120" />
+                    <telerik:GridViewDataColumn Header="Dłużnik" DataMemberBinding="{Binding DebtorName}" Width="170" />
                     <telerik:GridViewDataColumn Header="Sygnatura przed dekretacją" DataMemberBinding="{Binding SignatureBeforeApproval}" Width="175" />
                     <telerik:GridViewDataColumn Header="Uwagi do sygnatury docelowej" DataMemberBinding="{Binding DecreeSignatureIssue}" Width="230" />
                     <telerik:GridViewCheckBoxColumn Header="Zadekretowana" DataMemberBinding="{Binding Decreed}" Width="105" />
                     <telerik:GridViewDataColumn Header="Poprzednia sygnatura" DataMemberBinding="{Binding PreviousSignature}" Width="145" />
                     <telerik:GridViewCheckBoxColumn Header="Stała kancelaria" DataMemberBinding="{Binding IsFixedAssignment}" Width="110" />
-                    <telerik:GridViewDataColumn Header="Dłużnik" DataMemberBinding="{Binding DebtorName}" Width="170" />
                     <telerik:GridViewDataColumn Header="Nr ewidencyjny" DataMemberBinding="{Binding CustomerNumber}" Width="100" />
-                    <telerik:GridViewDataColumn Header="Kwota należności" DataMemberBinding="{Binding Amount}" DataFormatString="{}{0:N2}" Width="120" />
                     <telerik:GridViewDataColumn Header="ID statusu" DataMemberBinding="{Binding StatusId}" Width="70" />
-                    <telerik:GridViewDataColumn Header="Aktualny status Wiena" DataMemberBinding="{Binding StatusName}" Width="230" />
-                    <telerik:GridViewDataColumn Header="Przypisana kancelaria" DataMemberBinding="{Binding AssignedOfficeName}" Width="190" />
                     <telerik:GridViewCheckBoxColumn Header="Ręcznie" DataMemberBinding="{Binding ManualAssignment}" Width="70" />
                     <telerik:GridViewDataColumn Header="Dotychczasowa kancelaria" DataMemberBinding="{Binding PreviousOfficeName}" Width="190" />
                     <telerik:GridViewDataColumn Header="Podstawa przypisania" DataMemberBinding="{Binding AssignmentReason}" Width="210" />
@@ -118,7 +113,11 @@
                     <telerik:GridViewDataColumn Header="Powód pominięcia" DataMemberBinding="{Binding ExclusionReason}" Width="230" />
                 </telerik:RadGridView.Columns>
             </telerik:RadGridView>
-            <TextBlock x:Name="Summary" Grid.Row="5" TextWrapping="Wrap" Margin="0,10,0,0" />
+            <Grid Grid.Row="5" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <TextBlock x:Name="Summary" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <telerik:RadButton x:Name="CloseButton" Grid.Column="1" Content="Zamknij" Padding="18,5" Click="Close_Click" />
+            </Grid>
         </Grid>
     </telerik:RadBusyIndicator>
 </UserControl>

@@ -107,6 +107,9 @@ namespace LexEnaTrs.Views
                 case 4090:
                     assemblyName = "LexEnaReporting.NalSpraw.NaleznosciSpraw, LexEnaReporting";
                     break;
+                case 4100:
+                    assemblyName = "LexEnaReporting.BillingDistribution.BillingDistributionReport, LexEnaReporting";
+                    break;
                 case 5001:
                     assemblyName= "LexEnaReporting.EOB.UmorzeniaZgony.UmorzZgony, LexEnaReporting";
                     break;
@@ -202,6 +205,9 @@ namespace LexEnaTrs.Views
                     break;
                 case 4090:
                     args.ParameterValues["PakietId"] = StringArg;
+                    break;
+                case 4100:
+                    args.ParameterValues["ReportId"] = StringArg;
                     break;
                 case 5001:
                     args.ParameterValues["ZgonyHeader_ID"] = IdPaczki;

@@ -1274,13 +1274,13 @@ namespace LexEnaTrs
                         i = 0;
                 step += "22";
                 _pozew.ListaDowodow = new System.Collections.ObjectModel.ObservableCollection<typDowod>();
-
-                        foreach (var rr in _sprawa.Naleznosc.OrderBy(a => a.numer))
-                        {  // faktury 
-                            if (rr.TypNaleznosci.TypNal != 1 && rr.TypNaleznosci.TypNal != 4) continue;
-                           // if (rr.TypNaleznosci.TypNal != 1 ) continue;
-                            _dowod = new typDowod();
-                            _dowod.Numer = ++i;
+                var notyOdsetkowe = new List<typDowod>();
+                foreach (var rr in _sprawa.Naleznosc.OrderBy(a => a.numer))
+                {  // faktury
+                    if (rr.TypNaleznosci.TypNal != 1 && rr.TypNaleznosci.TypNal != 4) continue;
+                    // if (rr.TypNaleznosci.TypNal != 1 ) continue;
+                    _dowod = new typDowod();
+                    _dowod.Numer = ++i;
                     if (rr.data_dok != null)
                     {
                         _dowod.DataDowodu = ((DateTime)(rr.data_dok)).ToString("yyyy-MM-dd"); //(DateTime)rr.data_dok; 
@@ -1300,40 +1300,41 @@ namespace LexEnaTrs
                             */
                         }
                     }
-                                    
-                            _dowod.Oznaczenie = rr.opis;
-                            _dowod.Opis = rr.opis2;   // do zmiany KSEF
 
-                            if (rr.TypNaleznosci.CzyOdsKapital == 1)
-                            {// nota odsetkowa z dnia
-                                _dowod.TypDowodu = typRodzajDowodu.inny;
-                                _dowod.FaktStwierdzany = "Istnienie zobowiązania, jego wysokość i termin zapłaty";
-                                _dowod.Opis = "Nota odsetkowa na kwotę " + rr.kwota.Value.ToString("C", new CultureInfo("pl-PL")) + " z terminem wymagalności przypadajacym na " + ((DateTime)(rr.data_n)).ToString("yyyy-MM-dd")
-                                      + (String.IsNullOrWhiteSpace(rr.opis2) ? "" : " " + rr.opis2);
-                            }
-                            else
-                            {
-                                if (rr.TypNaleznosci.TypNal == 4)
-                                {
-                                    _dowod.TypDowodu = typRodzajDowodu.inny;
-                                    _dowod.Opis = "Wezwanie strony pozwanej do dobrowolnego spełnienia świadczenia z terminem wymagalności przypadającym na " + ((DateTime)(rr.data_n)).ToString("yyyy-MM-dd") + " - koszt wezwania:  " + rr.kwota.Value.ToString("C", new CultureInfo("pl-PL"));
-                                    _dowod.FaktStwierdzany = "Istnienie zobowiązania, jego wysokość i termin zapłaty";
-                                }
-                                else 
-                                {
-                                    _dowod.TypDowodu = typRodzajDowodu.faktura;
-                                    _dowod.Opis = "Faktura VAT na kwotę " + rr.kwota.Value.ToString("C", new CultureInfo("pl-PL")) + " z terminem wymagalności przypadającym na " + ((DateTime)(rr.data_n)).ToString("yyyy-MM-dd");
-                                    if (generatemode > 0 )
-                                    {
-                                    if (!String.IsNullOrWhiteSpace(rr.Nr_KSEF))
-                                    _dowod.Opis += "[Nr KSEF:" + rr.Nr_KSEF + "|data przyjęcia KSEF:" + (rr.Data_prz_KSEF != null ? ((DateTime)(rr.Data_prz_KSEF)).ToString("yyyy-MM-dd"):"") + "]";
+                    _dowod.Oznaczenie = rr.opis;
+                    _dowod.Opis = rr.opis2;   // do zmiany KSEF
 
-                                    }
-                                    _dowod.FaktStwierdzany = "Istnienie zobowiązania, jego wysokość i termin zapłaty";
-                                }
-                            }
-                            _pozew.ListaDowodow.Add(_dowod);
+                    if (rr.TypNaleznosci.CzyOdsKapital == 1)
+                    {// nota odsetkowa z dnia
+                        _dowod.TypDowodu = typRodzajDowodu.inny;
+                        _dowod.FaktStwierdzany = "Istnienie zobowiązania, jego wysokość i termin zapłaty";
+                        _dowod.Opis = "Nota odsetkowa na kwotę " + rr.kwota.Value.ToString("C", new CultureInfo("pl-PL")) + " z terminem wymagalności przypadajacym na " + ((DateTime)(rr.data_n)).ToString("yyyy-MM-dd")
+                              + (String.IsNullOrWhiteSpace(rr.opis2) ? "" : " " + rr.opis2);
+                        notyOdsetkowe.Add(_dowod);
+                    }
+                    else
+                    {
+                        if (rr.TypNaleznosci.TypNal == 4)
+                        {
+                            _dowod.TypDowodu = typRodzajDowodu.inny;
+                            _dowod.Opis = "Wezwanie strony pozwanej do dobrowolnego spełnienia świadczenia z terminem wymagalności przypadającym na " + ((DateTime)(rr.data_n)).ToString("yyyy-MM-dd") + " - koszt wezwania:  " + rr.kwota.Value.ToString("C", new CultureInfo("pl-PL"));
+                            _dowod.FaktStwierdzany = "Istnienie zobowiązania, jego wysokość i termin zapłaty";
                         }
+                        else
+                        {
+                            _dowod.TypDowodu = typRodzajDowodu.faktura;
+                            _dowod.Opis = "Faktura VAT na kwotę " + rr.kwota.Value.ToString("C", new CultureInfo("pl-PL")) + " z terminem wymagalności przypadającym na " + ((DateTime)(rr.data_n)).ToString("yyyy-MM-dd");
+                            if (generatemode > 0)
+                            {
+                                if (!String.IsNullOrWhiteSpace(rr.Nr_KSEF))
+                                    _dowod.Opis += "[Nr KSEF:" + rr.Nr_KSEF + "|data przyjęcia KSEF:" + (rr.Data_prz_KSEF != null ? ((DateTime)(rr.Data_prz_KSEF)).ToString("yyyy-MM-dd") : "") + "]";
+
+                            }
+                            _dowod.FaktStwierdzany = "Istnienie zobowiązania, jego wysokość i termin zapłaty";
+                        }
+                    }
+                    _pozew.ListaDowodow.Add(_dowod);
+                }
 
                 step += "33";
                 foreach (var rx in _sprawa.DokOdebr)
@@ -1424,6 +1425,7 @@ namespace LexEnaTrs
                       // Dowody dopisane z liosty 
                         _pozew.ListaRoszczen = new System.Collections.ObjectModel.ObservableCollection<typRoszczenie>();
                 // roszczenia
+                Odsetki pierwszeOdsetki = null;
 
                 step += "44";
                 //ErrorWindow.CreateNew("CR Mode = " + CreationMode.ToString());
@@ -1454,6 +1456,7 @@ namespace LexEnaTrs
                                 listaPoWplacie = _buildRoszczenie(ry);
                                 if (listaPoWplacie.Count > 0)
                                 {
+                                    pierwszeOdsetki = pierwszeOdsetki ?? ry.Odsetki.FirstOrDefault();
                                     _roszczenie = listaPoWplacie.First();
                                     _roszczenie.Numer = (int)ry.numer;
                                     _roszczenie.Dowody = new System.Collections.ObjectModel.ObservableCollection<int>();
@@ -1563,6 +1566,7 @@ namespace LexEnaTrs
                             _roszczenie.Odsetki = new System.Collections.ObjectModel.ObservableCollection<typOkresOdsetkowy>();
                             if (ry.Odsetki.Count > 0)  // jeśli sa odsetki
                             {
+                                pierwszeOdsetki = pierwszeOdsetki ?? ry.Odsetki.FirstOrDefault();
                                 foreach (var rz in ry.Odsetki)
                                 {
                                     _odsetki = new typOkresOdsetkowy();//_odsetki = new
@@ -1651,6 +1655,7 @@ namespace LexEnaTrs
                                 listaPoWplacie = _buildRoszczenie(ry);
                                 if (listaPoWplacie.Count > 0)
                                 {
+                                    pierwszeOdsetki = pierwszeOdsetki ?? ry.Odsetki.FirstOrDefault();
                                     _roszczenie = listaPoWplacie.First();
                                     _roszczenie.Numer = (int)ry.numer;
                                     _roszczenie.Dowody = new System.Collections.ObjectModel.ObservableCollection<int>();
@@ -1702,6 +1707,7 @@ namespace LexEnaTrs
                             ////////////////
                             if (ry.Odsetki.Count > 0)  // jeśli sa odsetki
                             {
+                                pierwszeOdsetki = pierwszeOdsetki ?? ry.Odsetki.FirstOrDefault();
                                 foreach (var rz in ry.Odsetki)
                                 {
                                     _odsetki = new typOkresOdsetkowy();//_odsetki = new
@@ -1887,6 +1893,8 @@ namespace LexEnaTrs
 
                 }
                 step += "66";
+                EPUCalc.UzupelnijOpisyNotOdsetkowych(notyOdsetkowe,
+                    pierwszeOdsetki == null ? null : pierwszeOdsetki.NazwyOdsetek_Id);
                 // dołączenie 
                 if (odskap != null)
                      _pozew.OdsetkiSkapitalizowne = odskap;

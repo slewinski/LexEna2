@@ -24,6 +24,7 @@ internal static class DistributionSmokeTests
             Check("pair swaps improve a constrained LPT allocation", PairSwapImprovesAmounts);
             Check("the extra case can move between offices to improve amounts", ExtraCaseCanMove);
             Check("excluded cases remain visible without assignments", ExcludedCases);
+            Check("EZRM exclusion overrides stale eligibility while other statuses remain distributable", ExplicitExclusionOverridesEligibility);
             Check("only selected offices participate", SelectedOfficesOnly);
             Check("manual totals use eligible assignments and current office names", ManualTotals);
             Check("all-zero amounts remain valid and balanced", ZeroAmounts);
@@ -43,7 +44,8 @@ internal static class DistributionSmokeTests
             Check("fixed cases seed both count and amount balances", FixedCasesSeedTheBalance);
             Check("fixed cases exceeding their share leave feasible optimal count quotas", FixedCasesOverQuota);
             Check("fixed assignments survive swaps and changed proportions", FixedAssignmentsStayPut);
-            Check("unavailable or unresolved fixed offices block without destroying the proposal", InvalidFixedAssignments);
+            Check("unavailable fixed offices and explicit data problems block without destroying the proposal", InvalidFixedAssignments);
+            Check("nonparticipating historical offices leave cases free and retain count and amount balances", NonparticipatingHistoryIsFree);
             Check("fixed metadata alone never allocates and stale fixed assignments are cleared", FixedPreviewAndRestore);
             Check("excluded fixed cases do not participate and zero shares do not override history", ExcludedFixedAndZeroShare);
             Check("large fixed batches preserve every count and exact amount", LargeFixedBatch);
@@ -214,6 +216,26 @@ internal static class DistributionSmokeTests
         Assert(data.Offices.Select(o => o.TotalAmount).OrderBy(a => a).SequenceEqual(new[] { 2m, 1000m }),
             "Fixed remainder office prevented a better balanced split.");
         Equal(1, data.Offices.Single(o => o.TotalAmount == 1000m).CaseCount, "Outlier office retained the extra case.");
+    }
+
+    private static void ExplicitExclusionOverridesEligibility()
+    {
+        BillingDistribution data = Fixture(new[] { 1000m, 11.11m, 22.22m }, 2);
+        data.Cases[0].ExcludedFromDistribution = true;
+        data.Cases[0].Eligible = true; // An old proposal must not re-enable a live exclusion.
+        data.Cases[0].AssignedUnitId = 10;
+        data.Cases[0].FixedUnitId = 10;
+        data.Cases[1].StatusId = null;
+        data.Cases[2].StatusId = 99;
+        AllocateAndCheck(data);
+        Assert(!data.Cases[0].Eligible && !data.Cases[0].AssignedUnitId.HasValue, "A stale flag restored an EZRM case.");
+        Equal(2, data.Offices.Sum(o => o.CaseCount), "Statuses outside 85 excluded valid cases.");
+        Equal(33.33m, data.Offices.Sum(o => o.TotalAmount), "The EZRM amount entered the balance.");
+        data.Cases[0].Eligible = true;
+        data.Cases[0].AssignedUnitId = 10;
+        BillingDistributionAllocator.RefreshTotals(data);
+        Assert(!data.Cases[0].Eligible && !data.Cases[0].AssignedUnitId.HasValue, "Refreshing totals revived an EZRM case.");
+        Equal(33.33m, data.Offices.Sum(o => o.TotalAmount), "A stale excluded assignment changed totals on refresh.");
     }
 
     private static void SelectedOfficesOnly()
@@ -588,14 +610,40 @@ internal static class DistributionSmokeTests
         data.Offices[0].Selected = true;
         BillingDistributionAllocator.SetEqualPercentages(data);
         data.Cases[0].FixedUnitId = null;
-        data.Cases[0].PreviousWienaCaseId = 501;
-        Reject(() => BillingDistributionAllocator.Allocate(data), "Unmapped history was treated as a freely assignable case.");
-        data.Cases[0].PreviousWienaCaseId = null;
-        data.Cases[0].AssignmentBlockReason = "Brak aktywnej kancelarii.";
+        data.Cases[0].AssignmentBlockReason = "Brak aktualnych danych sprawy.";
         Reject(() => BillingDistributionAllocator.Allocate(data), "An unresolved matching problem was ignored.");
         data.Cases[0].AssignmentBlockReason = null;
         data.Cases[0].FixedUnitId = 0;
         Reject(() => BillingDistributionAllocator.Allocate(data), "Invalid fixed office ID was accepted.");
+    }
+
+    private static void NonparticipatingHistoryIsFree()
+    {
+        BillingDistribution data = Fixture(new[] { 90m, 10m, 60m, 40m }, 2);
+        foreach (BillingDistributionCase item in data.Cases)
+        {
+            item.PreviousWienaCaseId = 500 + item.WienaCaseId;
+            item.PreviousWienaFirmaId = 9999;
+            item.PreviousSignature = "H-" + item.WienaCaseId + "/2025";
+            item.PreviousOfficeName = "Kancelaria nieuczestnicząca";
+        }
+        BillingDistributionAllocator.RefreshTotals(data);
+        Assert(data.Cases.All(c => !c.AssignedUnitId.HasValue), "History alone calculated a proposal.");
+        AllocateAndCheck(data);
+        Assert(data.Offices.All(o => o.CaseCount == 2 && o.TotalAmount == 100m),
+            "Nonparticipating history prevented equal count and amount balancing.");
+        string assignments = AssignmentMap(data);
+        BillingDistributionAllocator.RefreshTotals(data);
+        Equal(assignments, AssignmentMap(data), "Refreshing the balance cleared free historical assignments.");
+        VerifyAllocation(data);
+        foreach (BillingDistributionCase item in data.Cases)
+        {
+            Assert(!item.FixedUnitId.HasValue && !item.IsFixedAssignment, "Free history became a fixed assignment.");
+            Equal((int?)(500 + item.WienaCaseId), item.PreviousWienaCaseId, "Allocation erased the previous case.");
+            Equal((int?)9999, item.PreviousWienaFirmaId, "Allocation erased the nonparticipating office.");
+            Equal("H-" + item.WienaCaseId + "/2025", item.PreviousSignature, "Allocation erased the previous signature.");
+            Equal("Kancelaria nieuczestnicząca", item.PreviousOfficeName, "Allocation erased the previous office name.");
+        }
     }
 
     private static void FixedPreviewAndRestore()

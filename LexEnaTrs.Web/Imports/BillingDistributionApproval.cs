@@ -44,9 +44,9 @@ namespace LexEnaTrs.Web
                 // durable Wiena receipt has been copied back to LexEna.
                 using (EntityTransaction lexTransaction = lexConnection.BeginTransaction(IsolationLevel.Serializable))
                 {
-                    ObjectContext.ExecuteStoreQuery<Guid>(
+                    ObjectContext.ExecuteStoreCommand(
                         "SELECT Id FROM dbo.BillingImportBatch WITH (UPDLOCK, HOLDLOCK) WHERE Id = @id AND Firma = @firma",
-                        new SqlParameter("@id", batchId), new SqlParameter("@firma", firma)).ToList();
+                        new SqlParameter("@id", batchId), new SqlParameter("@firma", firma));
                     ObjectContext.Refresh(RefreshMode.StoreWins, batch);
                     BillingDistribution saved = RequireDistributionProposal(batch, proposalId);
                     if (batch.DistributionState == "Approved")
@@ -145,6 +145,7 @@ namespace LexEnaTrs.Web
             {
                 try
                 {
+                    ValidateDistributionOfficeSymbol(office.SymbolSprawWiena);
                     symbol resolved = ResolveDistributionSymbol(symbols, batch.BranchId, office.SymbolSprawWiena);
                     BuildDistributionSignature(resolved.oznaczenie, 1, batch.Year);
                     office.SymbolIssue = String.Empty;
@@ -163,6 +164,12 @@ namespace LexEnaTrs.Web
             if (matches.Count != 1)
                 throw new InvalidOperationException("Symbol „" + normalized + "” musi występować dokładnie raz w oddziale paczki w Wienie.");
             return matches[0];
+        }
+
+        private static void ValidateDistributionOfficeSymbol(string designation)
+        {
+            if (String.Equals((designation ?? String.Empty).Trim(), BillingDistributionExclusionSymbol, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Symbol EZRM jest przeznaczony dla spraw wykluczonych z podziału. Wybierz inny symbol kancelarii.");
         }
 
         private static string BuildDistributionSignature(string symbol, int number, int year)
@@ -195,7 +202,7 @@ namespace LexEnaTrs.Web
             if (planned.Any(c => c.WienaCaseId <= 0 || c.Decreed) || planned.Select(c => c.WienaCaseId).Distinct().Count() != planned.Length ||
                 actual.Select(c => c.WienaCaseId).Distinct().Count() != actual.Length ||
                 !planned.Select(c => c.WienaCaseId).OrderBy(id => id).SequenceEqual(actual.Select(c => c.WienaCaseId).OrderBy(id => id)))
-                throw new InvalidOperationException("Zmieniła się lista spraw kwalifikujących się do podziału. Odśwież statusy i ponownie zaproponuj podział.");
+                throw new InvalidOperationException("Zmieniła się lista spraw kwalifikujących się do podziału. Odśwież dane i ponownie zaproponuj podział.");
             if (saved.Offices.GroupBy(o => o.UnitId).Any(g => g.Count() != 1) || current.Offices.GroupBy(o => o.UnitId).Any(g => g.Count() != 1))
                 throw new InvalidOperationException("Konfiguracja podziału zawiera powtórzone kancelarie.");
             var actualCases = actual.ToDictionary(c => c.WienaCaseId);
@@ -206,12 +213,12 @@ namespace LexEnaTrs.Web
                 BillingDistributionCase now = actualCases[item.WienaCaseId];
                 if (requireSymbols && !String.IsNullOrWhiteSpace(now.DecreeSignatureIssue))
                     throw new InvalidOperationException("Sprawa „" + now.Signature + "”: " + now.DecreeSignatureIssue);
-                if (item.StatusId != DistributionWaitingStatusId || now.StatusId != DistributionWaitingStatusId ||
+                if (item.ExcludedFromDistribution || now.ExcludedFromDistribution ||
                     item.Amount < 0m || item.Amount != now.Amount || item.Signature != now.Signature ||
                     item.FixedUnitId != now.FixedUnitId || item.PreviousWienaCaseId != now.PreviousWienaCaseId ||
                     item.PreviousWienaFirmaId != now.PreviousWienaFirmaId ||
                     !String.IsNullOrWhiteSpace(now.AssignmentBlockReason) || !String.IsNullOrWhiteSpace(item.AssignmentBlockReason))
-                    throw new InvalidOperationException("Zmieniły się dane lub historia sprawy „" + now.Signature + "”. Odśwież statusy i ponownie zaproponuj podział.");
+                    throw new InvalidOperationException("Zmieniły się dane lub historia sprawy „" + now.Signature + "”. Odśwież dane i ponownie zaproponuj podział.");
                 BillingDistributionOffice oldOffice, newOffice;
                 if (!item.AssignedUnitId.HasValue || !oldOffices.TryGetValue(item.AssignedUnitId.Value, out oldOffice) ||
                     !oldOffice.Selected || !newOffices.TryGetValue(item.AssignedUnitId.Value, out newOffice) ||
@@ -220,6 +227,7 @@ namespace LexEnaTrs.Web
                     throw new InvalidOperationException("Brakuje prawidłowego przypisania sprawy „" + now.Signature + "”. Ponownie zaproponuj podział.");
                 if (requireSymbols && !String.IsNullOrWhiteSpace(newOffice.SymbolIssue))
                     throw new InvalidOperationException("Kancelaria „" + newOffice.Name + "”: " + newOffice.SymbolIssue);
+                if (requireSymbols) ValidateDistributionOfficeSymbol(newOffice.SymbolSprawWiena);
                 if ((requireSymbols && String.IsNullOrWhiteSpace(newOffice.SymbolSprawWiena)) ||
                     !String.Equals((oldOffice.SymbolSprawWiena ?? String.Empty).Trim(), (newOffice.SymbolSprawWiena ?? String.Empty).Trim(), StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("Zmieniono lub pominięto symbol kancelarii „" + newOffice.Name + "”. Uzupełnij konfigurację i ponownie zaproponuj podział.");
@@ -228,7 +236,7 @@ namespace LexEnaTrs.Web
 
         private static void ValidateDistributionCaseForApproval(sprawa current, BillingImportBatch batch, BillingDistributionCase expected)
         {
-            if (current == null || current.ident != expected.WienaCaseId || current.czyus != 0 ||
+            if (expected.ExcludedFromDistribution || current == null || current.ident != expected.WienaCaseId || current.czyus != 0 ||
                 current.id_firmy != batch.BranchId || current.id_symbol != batch.SymbolId || current.rok != batch.Year ||
                 current.sygnatura != expected.Signature || current.id_kancelarii.GetValueOrDefault() > 0)
                 throw new InvalidOperationException("Sprawa „" + expected.Signature + "” nie znajduje się już w poczekalni lub ma przypisaną kancelarię. Nie zmieniono jej automatycznie.");
@@ -240,6 +248,33 @@ namespace LexEnaTrs.Web
             public int Firma { get; set; }
             public Guid ProposalId { get; set; }
             public string ResultXml { get; set; }
+        }
+
+        private static DistributionApprovalReceipt ReadDistributionApprovalReceipt(Guid batchId,
+            object count, object firma, object proposalId, object resultXml)
+        {
+            if (count is int && (int)count == 0) return null;
+            if (!(count is int) || (int)count != 1 || !(firma is int) || !(proposalId is Guid) ||
+                !(resultXml is string) || String.IsNullOrWhiteSpace((string)resultXml))
+                throw new InvalidOperationException("Nieprawidłowe lub niejednoznaczne potwierdzenie dekretacji w Wienie.");
+            return new DistributionApprovalReceipt
+            {
+                BatchId = batchId, Firma = (int)firma, ProposalId = (Guid)proposalId, ResultXml = (string)resultXml
+            };
+        }
+
+        private static DistributionApprovalReceipt LoadDistributionApprovalReceipt(ObjectContext context, Guid batchId)
+        {
+            var count = new SqlParameter("@receiptCount", SqlDbType.Int) { Direction = ParameterDirection.Output };
+            var firma = new SqlParameter("@receiptFirma", SqlDbType.Int) { Direction = ParameterDirection.Output };
+            var proposal = new SqlParameter("@receiptProposal", SqlDbType.UniqueIdentifier) { Direction = ParameterDirection.Output };
+            var xml = new SqlParameter("@receiptXml", SqlDbType.NVarChar, -1) { Direction = ParameterDirection.Output };
+            context.ExecuteStoreCommand(
+                "SET @receiptCount = 0; " +
+                "SELECT @receiptCount = @receiptCount + 1, @receiptFirma = Firma, @receiptProposal = ProposalId, @receiptXml = ResultXml " +
+                "FROM dbo.LexEnaBillingDistributionApproval WITH (UPDLOCK, HOLDLOCK) WHERE BatchId = @id",
+                new SqlParameter("@id", batchId), count, firma, proposal, xml);
+            return ReadDistributionApprovalReceipt(batchId, count.Value, firma.Value, proposal.Value, xml.Value);
         }
 
         private string ExecuteBillingDistributionApproval(BillingImportBatch batch, BillingDistribution saved,
@@ -259,15 +294,11 @@ namespace LexEnaTrs.Web
                     connection.Open();
                     context.ExecuteStoreCommand("SET XACT_ABORT ON; SET ANSI_NULLS ON; SET QUOTED_IDENTIFIER ON; SET ANSI_PADDING ON; SET ANSI_WARNINGS ON; SET CONCAT_NULL_YIELDS_NULL ON; SET ARITHABORT ON; SET NUMERIC_ROUNDABORT OFF;");
                     transaction = connection.BeginTransaction(IsolationLevel.Serializable);
-                    int ready = context.ExecuteStoreQuery<int>(
-                        "SELECT CASE WHEN OBJECT_ID(N'dbo.LexEnaBillingDistributionApproval', N'U') IS NOT NULL " +
-                        "AND EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.sprawa') " +
-                        "AND name = N'UX_sprawa_LexEna_Numbering' AND is_unique = 1 AND is_disabled = 0) THEN 1 ELSE 0 END").Single();
+                    int ready = ExecuteBillingStoreInt(context,
+                        "SET @billingResult = CASE WHEN OBJECT_ID(N'dbo.LexEnaBillingDistributionApproval', N'U') IS NOT NULL THEN 1 ELSE 0 END");
                     if (ready != 1)
                         throw new InvalidOperationException("Brak schematu dekretacji w Wienie. Wykonaj skrypt 004_DistributionApproval_Wiena.sql.");
-                    var receipt = context.ExecuteStoreQuery<DistributionApprovalReceipt>(
-                        "SELECT BatchId, Firma, ProposalId, ResultXml FROM dbo.LexEnaBillingDistributionApproval WITH (UPDLOCK, HOLDLOCK) WHERE BatchId = @id",
-                        new SqlParameter("@id", batch.Id)).SingleOrDefault();
+                    DistributionApprovalReceipt receipt = LoadDistributionApprovalReceipt(context, batch.Id);
                     receiptAbsent = receipt == null;
                     string resultXml;
                     if (receipt != null)
@@ -285,10 +316,11 @@ namespace LexEnaTrs.Web
                     }
                     else
                     {
-                        // A table lock also excludes ordinary Wiena writers which do not
-                        // participate in application locks. The unique index is the final
-                        // guard against a number read earlier by another client.
-                        context.ExecuteStoreQuery<int>("SELECT TOP (1) ident FROM dbo.sprawa WITH (TABLOCKX, HOLDLOCK)").ToList();
+                        // Allow historic duplicates. Hold this lock before reading
+                        // MAX(poz) until commit, so LexEna's numbering operations cannot
+                        // choose the same next number. Other writers wait for commit;
+                        // their own stale, precomputed numbers cannot be constrained here.
+                        context.ExecuteStoreCommand("SELECT TOP (1) ident FROM dbo.sprawa WITH (TABLOCKX, HOLDLOCK)");
                         if (!wiena.firma.Any(f => f.ident == batch.BranchId && f.typ_firmy == batch.Firma && f.typ == 1 && f.aktywna == 1))
                             throw new InvalidOperationException("Oddział paczki w Wienie jest nieaktywny lub należy do innej firmy.");
                         BillingDistribution current = LoadBillingDistribution(batch, batch.Firma, wiena);
@@ -374,6 +406,7 @@ namespace LexEnaTrs.Web
             ValidateDistributionCaseForApproval(record, batch, item);
             if (target == null || target.id_firmy != batch.BranchId || target.ident <= 0 || officeId <= 0)
                 throw new InvalidOperationException("Nieprawidłowa kancelaria lub symbol docelowy sprawy.");
+            ValidateDistributionOfficeSymbol(target.oznaczenie);
             int number = checked(Math.Max(0, lastNumber) + 1);
             string signature = BuildDistributionSignature(target.oznaczenie, number, batch.Year);
             // Validate the whole change before touching either the record or the receipt.

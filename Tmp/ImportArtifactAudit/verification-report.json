@@ -1,0 +1,187 @@
+{
+  "sourceHashMatchesAudit": true,
+  "valueTypeFormulaChanges": [],
+  "styleChanges": {},
+  "styleChangeExamples": {},
+  "mergesRemoved": [],
+  "mergesAdded": [],
+  "originalColumnChanges": [],
+  "rowChanges": [],
+  "nativeFeatureChanges": {},
+  "originalConditionalFormattingPreserved": true,
+  "originalConditionalFormatting": [
+    [
+      "conditionalFormatting",
+      [
+        [
+          "sqref",
+          "B1:B2"
+        ]
+      ],
+      "",
+      [
+        [
+          "cfRule",
+          [
+            [
+              "dxfId",
+              "2"
+            ],
+            [
+              "priority",
+              "1"
+            ],
+            [
+              "type",
+              "duplicateValues"
+            ]
+          ],
+          "",
+          []
+        ],
+        [
+          "cfRule",
+          [
+            [
+              "dxfId",
+              "1"
+            ],
+            [
+              "priority",
+              "2"
+            ],
+            [
+              "type",
+              "duplicateValues"
+            ]
+          ],
+          "",
+          []
+        ],
+        [
+          "cfRule",
+          [
+            [
+              "dxfId",
+              "0"
+            ],
+            [
+              "priority",
+              "3"
+            ],
+            [
+              "type",
+              "duplicateValues"
+            ]
+          ],
+          "",
+          []
+        ]
+      ]
+    ]
+  ],
+  "outputConditionalFormattingOriginalRange": [
+    [
+      "conditionalFormatting",
+      [
+        [
+          "sqref",
+          "B1:B2"
+        ]
+      ],
+      "",
+      [
+        [
+          "cfRule",
+          [
+            [
+              "dxfId",
+              "2"
+            ],
+            [
+              "priority",
+              "1"
+            ],
+            [
+              "type",
+              "duplicateValues"
+            ]
+          ],
+          "",
+          []
+        ],
+        [
+          "cfRule",
+          [
+            [
+              "dxfId",
+              "1"
+            ],
+            [
+              "priority",
+              "2"
+            ],
+            [
+              "type",
+              "duplicateValues"
+            ]
+          ],
+          "",
+          []
+        ],
+        [
+          "cfRule",
+          [
+            [
+              "dxfId",
+              "0"
+            ],
+            [
+              "priority",
+              "3"
+            ],
+            [
+              "type",
+              "duplicateValues"
+            ]
+          ],
+          "",
+          []
+        ]
+      ]
+    ]
+  ],
+  "originalDxfsPreserved": true,
+  "messageMismatches": [],
+  "messageCounts": {
+    "ERROR": 67,
+    "OK": 33
+  },
+  "extraCellsOutsideAuthorizedRange": [],
+  "headers": [
+    [
+      "text",
+      "Kontrola kompletności i spójności (13.11.2026)",
+      null
+    ],
+    [
+      "text",
+      "ZIP i folder: Egzekucja bezskuteczna 01a. Log: LexEnaLog.txt z 11.11.2026.",
+      null
+    ]
+  ],
+  "dimensions": [
+    "A1:Y102",
+    "A1:Z102"
+  ],
+  "sheetNames": [
+    [
+      "Arkusz1"
+    ],
+    [
+      "Arkusz1"
+    ]
+  ],
+  "notesOrDrawings": [],
+  "sourcePackagePartsMissing": []
+}

@@ -108,7 +108,7 @@ namespace LexEnaTrs.Web
             {
                 string name;
                 if (names.TryGetValue(item.PreviousWienaFirmaId.Value, out name) && !String.IsNullOrWhiteSpace(name))
-                    item.PreviousOfficeName = name;
+                    item.PreviousOfficeName = name.Trim();
             }
         }
 
@@ -163,8 +163,7 @@ namespace LexEnaTrs.Web
             foreach (string key in history.Keys.ToArray())
                 history[key] = history[key].GroupBy(r => r.CaseId).Select(g => g.First())
                     .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.CaseId).ToList();
-            Dictionary<int, BillingDistributionOffice> mappedOffices = distribution.Offices
-                .GroupBy(o => o.WienaFirmaId).Where(g => g.Count() == 1).ToDictionary(g => g.Key, g => g.First());
+            Dictionary<int, BillingDistributionOffice> mappedOffices = BuildDistributionHistoryOfficeMap(distribution.Offices);
 
             foreach (BillingDistributionCase item in distribution.Cases)
             {
@@ -174,6 +173,7 @@ namespace LexEnaTrs.Web
                 item.PreviousWienaFirmaId = null;
                 item.PreviousSignature = String.Empty;
                 item.PreviousOfficeName = String.Empty;
+                item.HistoryMatchTypes = null;
                 item.AssignmentReason = String.Empty;
                 item.AssignmentBlockReason = String.Empty;
                 DistributionHistoryRow[] currentCase;
@@ -207,18 +207,50 @@ namespace LexEnaTrs.Web
                 item.PreviousWienaCaseId = latest.CaseId;
                 item.PreviousWienaFirmaId = latest.WienaFirmaId;
                 item.PreviousSignature = latest.Signature;
-                item.AssignmentReason = "Dotychczasowa kancelaria — " + String.Join(", ", matchedTypes.Distinct().OrderBy(s => s));
+                item.HistoryMatchTypes = matchedTypes.Distinct().OrderBy(s => s).ToArray();
+                item.AssignmentReason = "Dotychczasowa kancelaria — " + String.Join(", ", item.HistoryMatchTypes);
                 string name;
                 BillingDistributionOffice office;
                 bool mapped = mappedOffices.TryGetValue(latest.WienaFirmaId.Value, out office);
+                // The historical office name comes only from Wiena.firma.nazwa.
+                // A configured LexEna label may differ and must not replace it.
                 item.PreviousOfficeName = officeNames.TryGetValue(latest.WienaFirmaId.Value, out name) && !String.IsNullOrWhiteSpace(name)
-                    ? name : (mapped ? office.Name : "Kancelaria Wiena ID " + latest.WienaFirmaId.Value);
+                    ? name.Trim() : "Kancelaria Wiena ID " + latest.WienaFirmaId.Value;
                 if (mapped)
+                {
                     item.FixedUnitId = office.UnitId;
+                    if (office.WienaFirmaId != latest.WienaFirmaId.Value)
+                        item.AssignmentReason = "Kancelaria powiązana — " + String.Join(", ", item.HistoryMatchTypes) +
+                            ". Przydział do kancelarii nadrzędnej: " + office.Name + ".";
+                }
                 else
-                    item.AssignmentBlockReason = "Dotychczasowa kancelaria Wiena (ID " + latest.WienaFirmaId.Value +
-                        ") nie ma aktywnego mapowania uczestniczącego w przydziale. Uzupełnij konfigurację i odśwież podział.";
+                    // Keep the latest historical case visible, but only participating
+                    // offices impose a fixed assignment. Do not fall back to an older case.
+                    item.AssignmentReason += ". Dotychczasowa kancelaria nie uczestniczy w przydziale; sprawa podlega zwykłemu podziałowi.";
             }
+        }
+
+        private static Dictionary<int, BillingDistributionOffice> BuildDistributionHistoryOfficeMap(
+            IEnumerable<BillingDistributionOffice> offices)
+        {
+            BillingDistributionOffice[] configured = offices.ToArray();
+            var mapped = configured.GroupBy(o => o.WienaFirmaId).Where(g => g.Count() == 1)
+                .ToDictionary(g => g.Key, g => g.First());
+            var related = new Dictionary<int, BillingDistributionOffice>();
+            foreach (BillingDistributionOffice parent in configured)
+                foreach (int id in (parent.RelatedWienaFirmaIds ?? new int[0]).Distinct())
+                {
+                    if (id <= 0 || id == parent.WienaFirmaId)
+                        throw new InvalidOperationException("Nieprawidłowa konfiguracja kancelarii powiązanych. Kancelaria nie może być powiązana sama ze sobą.");
+                    BillingDistributionOffice previous;
+                    if (related.TryGetValue(id, out previous) && previous.UnitId != parent.UnitId)
+                        throw new InvalidOperationException("Kancelaria powiązana ma więcej niż jedną jednostkę nadrzędną. Popraw konfigurację.");
+                    related[id] = parent;
+                }
+            // An explicit relationship takes precedence over a direct mapping of the
+            // historical office. Resolve one level only; the parent is the destination.
+            foreach (var pair in related) mapped[pair.Key] = pair.Value;
+            return mapped;
         }
     }
 }

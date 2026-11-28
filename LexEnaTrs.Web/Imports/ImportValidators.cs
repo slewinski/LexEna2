@@ -6606,7 +6606,7 @@ doWieny:
 
                             }
                             bool czynew = false;
-                            zlecenia_ksiegowe zks = wienaContext.zlecenia_ksiegowe.Where(a => a.d_zlecenia == zlc.d_zlecenia && a.nr_dowodu == "Uz5" && a.id_sprawy == IdSprawy).FirstOrDefault();
+                            zlecenia_ksiegowe zks = wienaContext.zlecenia_ksiegowe.Where(a => a.d_zlecenia == zlc.d_zlecenia && a.nr_dowodu == "Uz5" && a.id_sprawy == IdSprawy && a.czyus == 0 ).FirstOrDefault();
                             if (zks == null)
                             {
                                 czynew = true;

@@ -1,0 +1,5612 @@
+{
+  "generatedAtUtc": "2026-11-13T09:01:29.220401+00:00",
+  "sources": {
+    "workbook": "E:\\EOB\\BEK-Błąd\\Egzekucja bezskuteczna 01.xlsx",
+    "archive": "E:\\EOB\\BEK-Błąd\\Egzekucja bezskuteczna 01a.zip",
+    "folder": "E:\\EOB\\BEK-Błąd\\Egzekucja bezskuteczna 01a",
+    "log": "E:\\EOB\\BEK-Błąd\\LexEnaLog.txt"
+  },
+  "initialWorkbookSha256": "d6d57ff34a007c5a95996c2e64d38eafea4efd857b0094cf3fb1cf55e4ec02b1",
+  "archiveSha256": "d8781f5f9f29cfffe63b1a62a1269422ac5dde29298c4edebae6a8964e396e48",
+  "logSha256": "d644e5f86cbf51d8918b263b68b13b165361cb086b18fd7f2691b3046d74aecc",
+  "scope": "Kontrola kompletności XLSX/ZIP/folder/log, sygnatur, duplikatów, dat i kwot odczytywanych przez importer oraz CRC i struktury PDF. Bez oceny treści prawnej, zgodności treści skanu z nazwą ani bezpośredniej kontroli bazy danych.",
+  "summary": {
+    "physicalRows": 102,
+    "headerRows": 2,
+    "dataRows": 100,
+    "validXlsxSignatures": 97,
+    "invalidXlsxSignatures": 3,
+    "zipPdfFiles": 38,
+    "zipValidSignaturePdfFiles": 35,
+    "zipInvalidSignaturePdfFiles": 3,
+    "pdfEmpty": 2,
+    "pdfStructurallyReadable": 36,
+    "pdfCrcValid": 38,
+    "folderFiles": 38,
+    "folderMatchesZip": 38,
+    "logImportOk": 35,
+    "missingPdfValidXlsxRows": 62,
+    "okRows": 33,
+    "errorRows": 67,
+    "dateProblems": 0,
+    "costProblems": 0
+  },
+  "rows": [
+    {
+      "row": 3,
+      "cell": "B3",
+      "originalSignature": "AC-146/2021",
+      "normalizedSignature": "AC-146/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-146_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-09-11",
+        "J": "2025-09-11"
+      }
+    },
+    {
+      "row": 4,
+      "cell": "B4",
+      "originalSignature": "AC-152/2021",
+      "normalizedSignature": "AC-152/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-152_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-09-11",
+        "J": "2025-09-11"
+      }
+    },
+    {
+      "row": 5,
+      "cell": "B5",
+      "originalSignature": "AC-2032/2021",
+      "normalizedSignature": "AC-2032/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-2032_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-09-11",
+        "J": "2025-09-11"
+      }
+    },
+    {
+      "row": 6,
+      "cell": "B6",
+      "originalSignature": "AC-551/2020",
+      "normalizedSignature": "AC-551/2020",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-551_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-09-11",
+        "J": "2025-09-11"
+      }
+    },
+    {
+      "row": 7,
+      "cell": "B7",
+      "originalSignature": "AC-1188/2024",
+      "normalizedSignature": "AC-1188/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1188_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 300,
+          "pdf": "AC-1188_2024.pdf",
+          "signature": "AC-1188/2024"
+        }
+      ],
+      "dates": {
+        "I": "2025-09-11",
+        "J": "2025-09-11"
+      }
+    },
+    {
+      "row": 8,
+      "cell": "B8",
+      "originalSignature": "AC-1225/2021",
+      "normalizedSignature": "AC-1225/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1225_2021.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 400,
+          "pdf": "AC-1225_2021.pdf",
+          "signature": "AC-1225/2021"
+        }
+      ],
+      "dates": {
+        "I": "2025-09-11",
+        "J": "2025-09-11"
+      }
+    },
+    {
+      "row": 9,
+      "cell": "B9",
+      "originalSignature": "AC-732/2021",
+      "normalizedSignature": "AC-732/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-732_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-09-12",
+        "J": "2025-09-12"
+      }
+    },
+    {
+      "row": 10,
+      "cell": "B10",
+      "originalSignature": "AC-755/2020",
+      "normalizedSignature": "AC-755/2020",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-755_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-09-12",
+        "J": "2025-09-12"
+      }
+    },
+    {
+      "row": 11,
+      "cell": "B11",
+      "originalSignature": "AC-960/2024",
+      "normalizedSignature": "AC-960/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-960_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-09-18",
+        "J": "2025-09-18"
+      }
+    },
+    {
+      "row": 12,
+      "cell": "B12",
+      "originalSignature": "AC-436/2020",
+      "normalizedSignature": "AC-436/2020",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-436_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-09-22",
+        "J": "2025-09-22"
+      }
+    },
+    {
+      "row": 13,
+      "cell": "B13",
+      "originalSignature": "AC-403/2021",
+      "normalizedSignature": "AC-403/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-403_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-09-22",
+        "J": "2025-09-22"
+      }
+    },
+    {
+      "row": 14,
+      "cell": "B14",
+      "originalSignature": "AC-917/2024",
+      "normalizedSignature": "AC-917/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-917_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-09-26",
+        "J": "2025-09-26"
+      }
+    },
+    {
+      "row": 15,
+      "cell": "B15",
+      "originalSignature": "AC-1346/2024",
+      "normalizedSignature": "AC-1346/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1346_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 580,
+          "pdf": "AC-1346_2024.pdf",
+          "signature": "AC-1346/2024"
+        }
+      ],
+      "dates": {
+        "I": "2025-09-26",
+        "J": "2025-09-26"
+      }
+    },
+    {
+      "row": 16,
+      "cell": "B16",
+      "originalSignature": "AC-744/2021",
+      "normalizedSignature": "AC-744/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-744_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-09-26",
+        "J": "2025-09-26"
+      }
+    },
+    {
+      "row": 17,
+      "cell": "B17",
+      "originalSignature": "AC-2224/2024",
+      "normalizedSignature": "AC-2224/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-2224_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-09-26",
+        "J": "2025-09-26"
+      }
+    },
+    {
+      "row": 18,
+      "cell": "B18",
+      "originalSignature": "AC-1674/2024",
+      "normalizedSignature": "AC-1674/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1674_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-10-02",
+        "J": "2025-10-02"
+      }
+    },
+    {
+      "row": 19,
+      "cell": "B19",
+      "originalSignature": "AC-1511/2024",
+      "normalizedSignature": "AC-1511/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1511_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-10-07",
+        "J": "2025-10-07"
+      }
+    },
+    {
+      "row": 20,
+      "cell": "B20",
+      "originalSignature": "AC-2046/2024",
+      "normalizedSignature": "AC-2046/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-2046_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-10-07",
+        "J": "2025-10-07"
+      }
+    },
+    {
+      "row": 21,
+      "cell": "B21",
+      "originalSignature": "AC-2124/2024",
+      "normalizedSignature": "AC-2124/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-2124_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-10-07",
+        "J": "2025-10-07"
+      }
+    },
+    {
+      "row": 22,
+      "cell": "B22",
+      "originalSignature": "AC-1210/2024",
+      "normalizedSignature": "AC-1210/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1210_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 360,
+          "pdf": "AC-1210_2024.pdf",
+          "signature": "AC-1210/2024"
+        }
+      ],
+      "dates": {
+        "I": "2025-10-10",
+        "J": "2025-10-10"
+      }
+    },
+    {
+      "row": 23,
+      "cell": "B23",
+      "originalSignature": "AC-1664/2024",
+      "normalizedSignature": "AC-1664/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1664_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-10-24",
+        "J": "2025-10-24"
+      }
+    },
+    {
+      "row": 24,
+      "cell": "B24",
+      "originalSignature": "AC-1574/2023",
+      "normalizedSignature": "AC-1574/2023",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1574_2023.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-10-24",
+        "J": "2025-10-24"
+      }
+    },
+    {
+      "row": 25,
+      "cell": "B25",
+      "originalSignature": "AC-1868/2024",
+      "normalizedSignature": "AC-1868/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1868_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-10-24",
+        "J": "2025-10-24"
+      }
+    },
+    {
+      "row": 26,
+      "cell": "B26",
+      "originalSignature": "AC-1403/2024",
+      "normalizedSignature": "AC-1403/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1403_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 680,
+          "pdf": "AC-1403_2024.pdf",
+          "signature": "AC-1403/2024"
+        }
+      ],
+      "dates": {
+        "I": "2025-10-28",
+        "J": "2025-10-28"
+      }
+    },
+    {
+      "row": 27,
+      "cell": "B27",
+      "originalSignature": "10022600",
+      "normalizedSignature": "10022600",
+      "signatureCellType": "n",
+      "signatureValid": false,
+      "status": "ERROR",
+      "message": "BŁĄD: Niepoprawna sygnatura 10022600; wymaga poprawienia w XLSX i nazwie PDF. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "INVALID_SIGNATURE",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [
+        "10022600.pdf"
+      ],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-10-31",
+        "J": "2025-10-31"
+      }
+    },
+    {
+      "row": 28,
+      "cell": "B28",
+      "originalSignature": "AC-1190/2024",
+      "normalizedSignature": "AC-1190/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1190_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 320,
+          "pdf": "AC-1190_2024.pdf",
+          "signature": "AC-1190/2024"
+        }
+      ],
+      "dates": {
+        "I": "2025-11-03",
+        "J": "2025-11-03"
+      }
+    },
+    {
+      "row": 29,
+      "cell": "B29",
+      "originalSignature": "AC-1534/2020",
+      "normalizedSignature": "AC-1534/2020",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1534_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-11-04",
+        "J": "2025-11-04"
+      }
+    },
+    {
+      "row": 30,
+      "cell": "B30",
+      "originalSignature": "AC-2179/2024",
+      "normalizedSignature": "AC-2179/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-2179_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-11-13",
+        "J": "2025-11-13"
+      }
+    },
+    {
+      "row": 31,
+      "cell": "B31",
+      "originalSignature": "AC-2142/2024",
+      "normalizedSignature": "AC-2142/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-2142_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-11-13",
+        "J": "2025-11-13"
+      }
+    },
+    {
+      "row": 32,
+      "cell": "B32",
+      "originalSignature": "AC-1097/2020",
+      "normalizedSignature": "AC-1097/2020",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1097_2020.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 140,
+          "pdf": "AC-1097_2020.pdf",
+          "signature": "AC-1097/2020"
+        }
+      ],
+      "dates": {
+        "I": "2025-11-17",
+        "J": "2025-11-17"
+      }
+    },
+    {
+      "row": 33,
+      "cell": "B33",
+      "originalSignature": "AC-1724/2024",
+      "normalizedSignature": "AC-1724/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1724_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-11-17",
+        "J": "2025-11-17"
+      }
+    },
+    {
+      "row": 34,
+      "cell": "B34",
+      "originalSignature": "AC-2107/2024",
+      "normalizedSignature": "AC-2107/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-2107_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-11-17",
+        "J": "2025-11-17"
+      }
+    },
+    {
+      "row": 35,
+      "cell": "B35",
+      "originalSignature": "AC-1431/2023",
+      "normalizedSignature": "AC-1431/2023",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1431_2023.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-11-18",
+        "J": "2025-11-18"
+      }
+    },
+    {
+      "row": 36,
+      "cell": "B36",
+      "originalSignature": "AC-2183/2024",
+      "normalizedSignature": "AC-2183/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-2183_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-11-18",
+        "J": "2025-11-18"
+      }
+    },
+    {
+      "row": 37,
+      "cell": "B37",
+      "originalSignature": "AC-1619/2020",
+      "normalizedSignature": "AC-1619/2020",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1619_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-11-21",
+        "J": "2025-11-21"
+      }
+    },
+    {
+      "row": 38,
+      "cell": "B38",
+      "originalSignature": "AC-1959/2020",
+      "normalizedSignature": "AC-1959/2020",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1959_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-11-26",
+        "J": "2025-11-26"
+      }
+    },
+    {
+      "row": 39,
+      "cell": "B39",
+      "originalSignature": "AC-1643/2022",
+      "normalizedSignature": "AC-1643/2022",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1643_2022.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-11-26",
+        "J": "2025-11-26"
+      }
+    },
+    {
+      "row": 40,
+      "cell": "B40",
+      "originalSignature": "AC-1219/2023",
+      "normalizedSignature": "AC-1219/2023",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1219_2023.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 380,
+          "pdf": "AC-1219_2023.pdf",
+          "signature": "AC-1219/2023"
+        }
+      ],
+      "dates": {
+        "I": "2025-11-26",
+        "J": "2025-11-26"
+      }
+    },
+    {
+      "row": 41,
+      "cell": "B41",
+      "originalSignature": "AC-1867/2022",
+      "normalizedSignature": "AC-1867/2022",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1867_2022.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-12-03",
+        "J": "2025-12-03"
+      }
+    },
+    {
+      "row": 42,
+      "cell": "B42",
+      "originalSignature": "AC-1106/2024",
+      "normalizedSignature": "AC-1106/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1106_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 160,
+          "pdf": "AC-1106_2024.pdf",
+          "signature": "AC-1106/2024"
+        }
+      ],
+      "dates": {
+        "I": "2025-12-11",
+        "J": "2025-12-11"
+      }
+    },
+    {
+      "row": 43,
+      "cell": "B43",
+      "originalSignature": "AC-1045/2021",
+      "normalizedSignature": "AC-1045/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1045_2021.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 80,
+          "pdf": "AC-1045_2021.pdf",
+          "signature": "AC-1045/2021"
+        }
+      ],
+      "dates": {
+        "I": "2025-12-12",
+        "J": "2025-12-12"
+      }
+    },
+    {
+      "row": 44,
+      "cell": "B44",
+      "originalSignature": "AC-1986/2023",
+      "normalizedSignature": "AC-1986/2023",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1986_2023.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-12-18",
+        "J": "2025-12-18"
+      }
+    },
+    {
+      "row": 45,
+      "cell": "B45",
+      "originalSignature": "AC-1084/2023",
+      "normalizedSignature": "AC-1084/2023",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1084_2023.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 120,
+          "pdf": "AC-1084_2023.pdf",
+          "signature": "AC-1084/2023"
+        }
+      ],
+      "dates": {
+        "I": "2025-12-18",
+        "J": "2025-12-18"
+      }
+    },
+    {
+      "row": 46,
+      "cell": "B46",
+      "originalSignature": "AC-1391/2023",
+      "normalizedSignature": "AC-1391/2023",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1391_2023.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 640,
+          "pdf": "AC-1391_2023.pdf",
+          "signature": "AC-1391/2023"
+        }
+      ],
+      "dates": {
+        "I": "2025-12-19",
+        "J": "2025-12-19"
+      }
+    },
+    {
+      "row": 47,
+      "cell": "B47",
+      "originalSignature": "10022732",
+      "normalizedSignature": "10022732",
+      "signatureCellType": "n",
+      "signatureValid": false,
+      "status": "ERROR",
+      "message": "BŁĄD: Niepoprawna sygnatura 10022732; wymaga poprawienia w XLSX i nazwie PDF. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "INVALID_SIGNATURE",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [
+        "10022732.pdf"
+      ],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-12-29",
+        "J": "2025-12-29"
+      }
+    },
+    {
+      "row": 48,
+      "cell": "B48",
+      "originalSignature": "AC-164/2024",
+      "normalizedSignature": "AC-164/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-164_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-12-29",
+        "J": "2025-12-29"
+      }
+    },
+    {
+      "row": 49,
+      "cell": "B49",
+      "originalSignature": "AC-1987/2023",
+      "normalizedSignature": "AC-1987/2023",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1987_2023.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-12-29",
+        "J": "2025-12-29"
+      }
+    },
+    {
+      "row": 50,
+      "cell": "B50",
+      "originalSignature": "AC-145/2024",
+      "normalizedSignature": "AC-145/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-145_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2025-12-29",
+        "J": "2025-12-29"
+      }
+    },
+    {
+      "row": 51,
+      "cell": "B51",
+      "originalSignature": "10022963",
+      "normalizedSignature": "10022963",
+      "signatureCellType": "n",
+      "signatureValid": false,
+      "status": "ERROR",
+      "message": "BŁĄD: Niepoprawna sygnatura 10022963; wymaga poprawienia w XLSX i nazwie PDF. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "INVALID_SIGNATURE",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [
+        "10022963.pdf"
+      ],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-01-02",
+        "J": "2026-01-02"
+      }
+    },
+    {
+      "row": 52,
+      "cell": "B52",
+      "originalSignature": "AC-1906/2022",
+      "normalizedSignature": "AC-1906/2022",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1906_2022.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-01-15",
+        "J": "2026-01-15"
+      }
+    },
+    {
+      "row": 53,
+      "cell": "B53",
+      "originalSignature": "AC-208/2021",
+      "normalizedSignature": "AC-208/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-208_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-01-16",
+        "J": "2026-01-16"
+      }
+    },
+    {
+      "row": 54,
+      "cell": "B54",
+      "originalSignature": "AC-1170/2020",
+      "normalizedSignature": "AC-1170/2020",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1170_2020.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 260,
+          "pdf": "AC-1170_2020.pdf",
+          "signature": "AC-1170/2020"
+        }
+      ],
+      "dates": {
+        "I": "2026-01-26",
+        "J": "2026-01-26"
+      }
+    },
+    {
+      "row": 55,
+      "cell": "B55",
+      "originalSignature": "AC-1574/2024",
+      "normalizedSignature": "AC-1574/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1574_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-01-27",
+        "J": "2026-01-27"
+      }
+    },
+    {
+      "row": 56,
+      "cell": "B56",
+      "originalSignature": "AC-1658/2020",
+      "normalizedSignature": "AC-1658/2020",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1658_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-01-28",
+        "J": "2026-01-28"
+      }
+    },
+    {
+      "row": 57,
+      "cell": "B57",
+      "originalSignature": "AC-1435/2024",
+      "normalizedSignature": "AC-1435/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1435_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-01-28",
+        "J": "2026-01-28"
+      }
+    },
+    {
+      "row": 58,
+      "cell": "B58",
+      "originalSignature": "AC-1312/2021",
+      "normalizedSignature": "AC-1312/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1312_2021.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 540,
+          "pdf": "AC-1312_2021.pdf",
+          "signature": "AC-1312/2021"
+        }
+      ],
+      "dates": {
+        "I": "2026-02-04",
+        "J": "2026-02-04"
+      }
+    },
+    {
+      "row": 59,
+      "cell": "B59",
+      "originalSignature": "AC-1235/2021",
+      "normalizedSignature": "AC-1235/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1235_2021.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 460,
+          "pdf": "AC-1235_2021.pdf",
+          "signature": "AC-1235/2021"
+        }
+      ],
+      "dates": {
+        "I": "2026-03-05",
+        "J": "2026-03-05"
+      }
+    },
+    {
+      "row": 60,
+      "cell": "B60",
+      "originalSignature": "AC-1623/2024",
+      "normalizedSignature": "AC-1623/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1623_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-03-12",
+        "J": "2026-03-12"
+      }
+    },
+    {
+      "row": 61,
+      "cell": "B61",
+      "originalSignature": "AC-1403/2023",
+      "normalizedSignature": "AC-1403/2023",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1403_2023.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 660,
+          "pdf": "AC-1403_2023.pdf",
+          "signature": "AC-1403/2023"
+        }
+      ],
+      "dates": {
+        "I": "2026-04-20",
+        "J": "2026-04-20"
+      }
+    },
+    {
+      "row": 62,
+      "cell": "B62",
+      "originalSignature": "AC-1604/2024",
+      "normalizedSignature": "AC-1604/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1604_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-04-29",
+        "J": "2026-04-29"
+      }
+    },
+    {
+      "row": 63,
+      "cell": "B63",
+      "originalSignature": "AC-1049/2024",
+      "normalizedSignature": "AC-1049/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1049_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 100,
+          "pdf": "AC-1049_2024.pdf",
+          "signature": "AC-1049/2024"
+        }
+      ],
+      "dates": {
+        "I": "2026-05-08",
+        "J": "2026-05-08"
+      }
+    },
+    {
+      "row": 64,
+      "cell": "B64",
+      "originalSignature": "AC-1194/2024",
+      "normalizedSignature": "AC-1194/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1194_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 340,
+          "pdf": "AC-1194_2024.pdf",
+          "signature": "AC-1194/2024"
+        }
+      ],
+      "dates": {
+        "I": "2026-05-08",
+        "J": "2026-05-08"
+      }
+    },
+    {
+      "row": 65,
+      "cell": "B65",
+      "originalSignature": "AC-1175/2024",
+      "normalizedSignature": "AC-1175/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1175_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 280,
+          "pdf": "AC-1175_2024.pdf",
+          "signature": "AC-1175/2024"
+        }
+      ],
+      "dates": {
+        "I": "2026-05-08",
+        "J": "2026-05-08"
+      }
+    },
+    {
+      "row": 66,
+      "cell": "B66",
+      "originalSignature": "AC-1024/2023",
+      "normalizedSignature": "AC-1024/2023",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1024_2023.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 40,
+          "pdf": "AC-1024_2023.pdf",
+          "signature": "AC-1024/2023"
+        }
+      ],
+      "dates": {
+        "I": "2026-05-08",
+        "J": "2026-05-08"
+      }
+    },
+    {
+      "row": 67,
+      "cell": "B67",
+      "originalSignature": "AC-1534/2024",
+      "normalizedSignature": "AC-1534/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1534_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-05-08",
+        "J": "2026-05-08"
+      }
+    },
+    {
+      "row": 68,
+      "cell": "B68",
+      "originalSignature": "AC-1358/2022",
+      "normalizedSignature": "AC-1358/2022",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1358_2022.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 600,
+          "pdf": "AC-1358_2022.pdf",
+          "signature": "AC-1358/2022"
+        }
+      ],
+      "dates": {
+        "I": "2026-05-08",
+        "J": "2026-05-08"
+      }
+    },
+    {
+      "row": 69,
+      "cell": "B69",
+      "originalSignature": "AC-1524/2024",
+      "normalizedSignature": "AC-1524/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1524_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-05-13",
+        "J": "2026-05-13"
+      }
+    },
+    {
+      "row": 70,
+      "cell": "B70",
+      "originalSignature": "AC-1293/2021",
+      "normalizedSignature": "AC-1293/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1293_2021.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 480,
+          "pdf": "AC-1293_2021.pdf",
+          "signature": "AC-1293/2021"
+        }
+      ],
+      "dates": {
+        "I": "2026-05-20",
+        "J": "2026-05-20"
+      }
+    },
+    {
+      "row": 71,
+      "cell": "B71",
+      "originalSignature": "AC-1428/2024",
+      "normalizedSignature": "AC-1428/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1428_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-06-11",
+        "J": "2026-06-11"
+      }
+    },
+    {
+      "row": 72,
+      "cell": "B72",
+      "originalSignature": "AC-1976/2024",
+      "normalizedSignature": "AC-1976/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1976_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-06-11",
+        "J": "2026-06-11"
+      }
+    },
+    {
+      "row": 73,
+      "cell": "B73",
+      "originalSignature": "AC-1451/2021",
+      "normalizedSignature": "AC-1451/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1451_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-06-12",
+        "J": "2026-06-12"
+      }
+    },
+    {
+      "row": 74,
+      "cell": "B74",
+      "originalSignature": "AC-1773/2024",
+      "normalizedSignature": "AC-1773/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1773_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-06-12",
+        "J": "2026-06-12"
+      }
+    },
+    {
+      "row": 75,
+      "cell": "B75",
+      "originalSignature": "AC-1409/2024",
+      "normalizedSignature": "AC-1409/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1409_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-06-12",
+        "J": "2026-06-12"
+      }
+    },
+    {
+      "row": 76,
+      "cell": "B76",
+      "originalSignature": "AC-1959/2024",
+      "normalizedSignature": "AC-1959/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1959_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-06-15",
+        "J": "2026-06-15"
+      }
+    },
+    {
+      "row": 77,
+      "cell": "B77",
+      "originalSignature": "AC-1697/2021",
+      "normalizedSignature": "AC-1697/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1697_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-06-15",
+        "J": "2026-06-15"
+      }
+    },
+    {
+      "row": 78,
+      "cell": "B78",
+      "originalSignature": "AC-1640/2020",
+      "normalizedSignature": "AC-1640/2020",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1640_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-07-03",
+        "J": "2026-07-03"
+      }
+    },
+    {
+      "row": 79,
+      "cell": "B79",
+      "originalSignature": "AC-123/2024",
+      "normalizedSignature": "AC-123/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-123_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 440,
+          "pdf": "AC-123_2024.pdf",
+          "signature": "AC-123/2024"
+        }
+      ],
+      "dates": {
+        "I": "2026-07-15",
+        "J": "2026-07-15"
+      }
+    },
+    {
+      "row": 80,
+      "cell": "B80",
+      "originalSignature": "AC-17/2024",
+      "normalizedSignature": "AC-17/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-17_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-07-15",
+        "J": "2026-07-15"
+      }
+    },
+    {
+      "row": 81,
+      "cell": "B81",
+      "originalSignature": "AC-1863/2024",
+      "normalizedSignature": "AC-1863/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1863_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-07-15",
+        "J": "2026-07-15"
+      }
+    },
+    {
+      "row": 82,
+      "cell": "B82",
+      "originalSignature": "AC-1421/2024",
+      "normalizedSignature": "AC-1421/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1421_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-07-15",
+        "J": "2026-07-15"
+      }
+    },
+    {
+      "row": 83,
+      "cell": "B83",
+      "originalSignature": "AC-1774/2024",
+      "normalizedSignature": "AC-1774/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1774_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-07-15",
+        "J": "2026-07-15"
+      }
+    },
+    {
+      "row": 84,
+      "cell": "B84",
+      "originalSignature": "AC-1316/2021",
+      "normalizedSignature": "AC-1316/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1316_2021.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 560,
+          "pdf": "AC-1316_2021.pdf",
+          "signature": "AC-1316/2021"
+        }
+      ],
+      "dates": {
+        "I": "2026-07-29",
+        "J": "2026-07-29"
+      }
+    },
+    {
+      "row": 85,
+      "cell": "B85",
+      "originalSignature": "AC-1111/2024",
+      "normalizedSignature": "AC-1111/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1111_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 180,
+          "pdf": "AC-1111_2024.pdf",
+          "signature": "AC-1111/2024"
+        }
+      ],
+      "dates": {
+        "I": "2026-08-07",
+        "J": "2026-08-07"
+      }
+    },
+    {
+      "row": 86,
+      "cell": "B86",
+      "originalSignature": "AC-1119/2024",
+      "normalizedSignature": "AC-1119/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: AC-1119_2024.pdf: Pusty plik PDF (0 bajtów). Log zawiera Import OK pomimo powyższej rozbieżności.",
+      "codes": [
+        "EMPTY_PDF"
+      ],
+      "matchingPdf": [
+        "AC-1119_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 200,
+          "pdf": "AC-1119_2024.pdf",
+          "signature": "AC-1119/2024"
+        }
+      ],
+      "dates": {
+        "I": "2026-08-07",
+        "J": "2026-08-07"
+      }
+    },
+    {
+      "row": 87,
+      "cell": "B87",
+      "originalSignature": "AC-1162/2024",
+      "normalizedSignature": "AC-1162/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: AC-1162_2024.pdf: Pusty plik PDF (0 bajtów). Log zawiera Import OK pomimo powyższej rozbieżności.",
+      "codes": [
+        "EMPTY_PDF"
+      ],
+      "matchingPdf": [
+        "AC-1162_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 240,
+          "pdf": "AC-1162_2024.pdf",
+          "signature": "AC-1162/2024"
+        }
+      ],
+      "dates": {
+        "I": "2026-08-07",
+        "J": "2026-08-07"
+      }
+    },
+    {
+      "row": 88,
+      "cell": "B88",
+      "originalSignature": "AC-1877/2024",
+      "normalizedSignature": "AC-1877/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1877_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-08-07",
+        "J": "2026-08-07"
+      }
+    },
+    {
+      "row": 89,
+      "cell": "B89",
+      "originalSignature": "AC-1029/2022",
+      "normalizedSignature": "AC-1029/2022",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1029_2022.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 60,
+          "pdf": "AC-1029_2022.pdf",
+          "signature": "AC-1029/2022"
+        }
+      ],
+      "dates": {
+        "I": "2026-08-11",
+        "J": "2026-08-11"
+      }
+    },
+    {
+      "row": 90,
+      "cell": "B90",
+      "originalSignature": "AC-1744/2024",
+      "normalizedSignature": "AC-1744/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1744_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-08-11",
+        "J": "2026-08-11"
+      }
+    },
+    {
+      "row": 91,
+      "cell": "B91",
+      "originalSignature": "AC-1377/2023",
+      "normalizedSignature": "AC-1377/2023",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1377_2023.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 620,
+          "pdf": "AC-1377_2023.pdf",
+          "signature": "AC-1377/2023"
+        }
+      ],
+      "dates": {
+        "I": "2026-08-11",
+        "J": "2026-08-11"
+      }
+    },
+    {
+      "row": 92,
+      "cell": "B92",
+      "originalSignature": "AC-1225/2023",
+      "normalizedSignature": "AC-1225/2023",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1225_2023.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 420,
+          "pdf": "AC-1225_2023.pdf",
+          "signature": "AC-1225/2023"
+        }
+      ],
+      "dates": {
+        "I": "2026-08-11",
+        "J": "2026-08-11"
+      }
+    },
+    {
+      "row": 93,
+      "cell": "B93",
+      "originalSignature": "AC-1575/2024",
+      "normalizedSignature": "AC-1575/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1575_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-08-11",
+        "J": "2026-08-11"
+      }
+    },
+    {
+      "row": 94,
+      "cell": "B94",
+      "originalSignature": "AC-1426/2021",
+      "normalizedSignature": "AC-1426/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1426_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-08-11",
+        "J": "2026-08-11"
+      }
+    },
+    {
+      "row": 95,
+      "cell": "B95",
+      "originalSignature": "AC-1644/2023",
+      "normalizedSignature": "AC-1644/2023",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-1644_2023.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-08-26",
+        "J": "2026-08-26"
+      }
+    },
+    {
+      "row": 96,
+      "cell": "B96",
+      "originalSignature": "AC-1143/2024",
+      "normalizedSignature": "AC-1143/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1143_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 220,
+          "pdf": "AC-1143_2024.pdf",
+          "signature": "AC-1143/2024"
+        }
+      ],
+      "dates": {
+        "I": "2026-08-26",
+        "J": "2026-08-26"
+      }
+    },
+    {
+      "row": 97,
+      "cell": "B97",
+      "originalSignature": "AC-1302/2024",
+      "normalizedSignature": "AC-1302/2024",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1302_2024.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 520,
+          "pdf": "AC-1302_2024.pdf",
+          "signature": "AC-1302/2024"
+        }
+      ],
+      "dates": {
+        "I": "2026-09-14",
+        "J": "2026-09-14"
+      }
+    },
+    {
+      "row": 98,
+      "cell": "B98",
+      "originalSignature": "AC-218/2023",
+      "normalizedSignature": "AC-218/2023",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-218_2023.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-09-14",
+        "J": "2026-09-14"
+      }
+    },
+    {
+      "row": 99,
+      "cell": "B99",
+      "originalSignature": "AC-2117/2022",
+      "normalizedSignature": "AC-2117/2022",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "ERROR",
+      "message": "BŁĄD: Brak pliku AC-2117_2022.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+      "codes": [
+        "MISSING_PDF",
+        "NO_LOG_OK"
+      ],
+      "matchingPdf": [],
+      "logPresent": false,
+      "logEntries": [],
+      "dates": {
+        "I": "2026-09-15",
+        "J": "2026-09-15"
+      }
+    },
+    {
+      "row": 100,
+      "cell": "B100",
+      "originalSignature": "AC-13/2021",
+      "normalizedSignature": "AC-13/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-13_2021.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 500,
+          "pdf": "AC-13_2021.pdf",
+          "signature": "AC-13/2021"
+        }
+      ],
+      "dates": {
+        "I": "2026-09-18",
+        "J": "2026-09-18"
+      }
+    },
+    {
+      "row": 101,
+      "cell": "B101",
+      "originalSignature": "AC-1007/2021",
+      "normalizedSignature": "AC-1007/2021",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1007_2021.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 20,
+          "pdf": "AC-1007_2021.pdf",
+          "signature": "AC-1007/2021"
+        }
+      ],
+      "dates": {
+        "I": "2026-09-18",
+        "J": "2026-09-18"
+      }
+    },
+    {
+      "row": 102,
+      "cell": "B102",
+      "originalSignature": "AC-1404/2022",
+      "normalizedSignature": "AC-1404/2022",
+      "signatureCellType": "s",
+      "signatureValid": true,
+      "status": "OK",
+      "message": "OK: PDF obecny i strukturalnie poprawny; kopia zgodna z ZIP; import potwierdzony w logu.",
+      "codes": [],
+      "matchingPdf": [
+        "AC-1404_2022.pdf"
+      ],
+      "logPresent": true,
+      "logEntries": [
+        {
+          "line": 700,
+          "pdf": "AC-1404_2022.pdf",
+          "signature": "AC-1404/2022"
+        }
+      ],
+      "dates": {
+        "I": "2026-09-18",
+        "J": "2026-09-18"
+      }
+    }
+  ],
+  "issues": {
+    "missingPdfRows": [
+      {
+        "row": 3,
+        "cell": "B3",
+        "originalSignature": "AC-146/2021",
+        "normalizedSignature": "AC-146/2021",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-146_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-09-11",
+          "J": "2025-09-11"
+        }
+      },
+      {
+        "row": 4,
+        "cell": "B4",
+        "originalSignature": "AC-152/2021",
+        "normalizedSignature": "AC-152/2021",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-152_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-09-11",
+          "J": "2025-09-11"
+        }
+      },
+      {
+        "row": 5,
+        "cell": "B5",
+        "originalSignature": "AC-2032/2021",
+        "normalizedSignature": "AC-2032/2021",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-2032_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-09-11",
+          "J": "2025-09-11"
+        }
+      },
+      {
+        "row": 6,
+        "cell": "B6",
+        "originalSignature": "AC-551/2020",
+        "normalizedSignature": "AC-551/2020",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-551_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-09-11",
+          "J": "2025-09-11"
+        }
+      },
+      {
+        "row": 9,
+        "cell": "B9",
+        "originalSignature": "AC-732/2021",
+        "normalizedSignature": "AC-732/2021",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-732_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-09-12",
+          "J": "2025-09-12"
+        }
+      },
+      {
+        "row": 10,
+        "cell": "B10",
+        "originalSignature": "AC-755/2020",
+        "normalizedSignature": "AC-755/2020",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-755_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-09-12",
+          "J": "2025-09-12"
+        }
+      },
+      {
+        "row": 11,
+        "cell": "B11",
+        "originalSignature": "AC-960/2024",
+        "normalizedSignature": "AC-960/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-960_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-09-18",
+          "J": "2025-09-18"
+        }
+      },
+      {
+        "row": 12,
+        "cell": "B12",
+        "originalSignature": "AC-436/2020",
+        "normalizedSignature": "AC-436/2020",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-436_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-09-22",
+          "J": "2025-09-22"
+        }
+      },
+      {
+        "row": 13,
+        "cell": "B13",
+        "originalSignature": "AC-403/2021",
+        "normalizedSignature": "AC-403/2021",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-403_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-09-22",
+          "J": "2025-09-22"
+        }
+      },
+      {
+        "row": 14,
+        "cell": "B14",
+        "originalSignature": "AC-917/2024",
+        "normalizedSignature": "AC-917/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-917_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-09-26",
+          "J": "2025-09-26"
+        }
+      },
+      {
+        "row": 16,
+        "cell": "B16",
+        "originalSignature": "AC-744/2021",
+        "normalizedSignature": "AC-744/2021",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-744_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-09-26",
+          "J": "2025-09-26"
+        }
+      },
+      {
+        "row": 17,
+        "cell": "B17",
+        "originalSignature": "AC-2224/2024",
+        "normalizedSignature": "AC-2224/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-2224_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-09-26",
+          "J": "2025-09-26"
+        }
+      },
+      {
+        "row": 18,
+        "cell": "B18",
+        "originalSignature": "AC-1674/2024",
+        "normalizedSignature": "AC-1674/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1674_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-10-02",
+          "J": "2025-10-02"
+        }
+      },
+      {
+        "row": 19,
+        "cell": "B19",
+        "originalSignature": "AC-1511/2024",
+        "normalizedSignature": "AC-1511/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1511_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-10-07",
+          "J": "2025-10-07"
+        }
+      },
+      {
+        "row": 20,
+        "cell": "B20",
+        "originalSignature": "AC-2046/2024",
+        "normalizedSignature": "AC-2046/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-2046_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-10-07",
+          "J": "2025-10-07"
+        }
+      },
+      {
+        "row": 21,
+        "cell": "B21",
+        "originalSignature": "AC-2124/2024",
+        "normalizedSignature": "AC-2124/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-2124_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-10-07",
+          "J": "2025-10-07"
+        }
+      },
+      {
+        "row": 23,
+        "cell": "B23",
+        "originalSignature": "AC-1664/2024",
+        "normalizedSignature": "AC-1664/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1664_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-10-24",
+          "J": "2025-10-24"
+        }
+      },
+      {
+        "row": 24,
+        "cell": "B24",
+        "originalSignature": "AC-1574/2023",
+        "normalizedSignature": "AC-1574/2023",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1574_2023.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-10-24",
+          "J": "2025-10-24"
+        }
+      },
+      {
+        "row": 25,
+        "cell": "B25",
+        "originalSignature": "AC-1868/2024",
+        "normalizedSignature": "AC-1868/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1868_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-10-24",
+          "J": "2025-10-24"
+        }
+      },
+      {
+        "row": 29,
+        "cell": "B29",
+        "originalSignature": "AC-1534/2020",
+        "normalizedSignature": "AC-1534/2020",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1534_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-11-04",
+          "J": "2025-11-04"
+        }
+      },
+      {
+        "row": 30,
+        "cell": "B30",
+        "originalSignature": "AC-2179/2024",
+        "normalizedSignature": "AC-2179/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-2179_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-11-13",
+          "J": "2025-11-13"
+        }
+      },
+      {
+        "row": 31,
+        "cell": "B31",
+        "originalSignature": "AC-2142/2024",
+        "normalizedSignature": "AC-2142/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-2142_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-11-13",
+          "J": "2025-11-13"
+        }
+      },
+      {
+        "row": 33,
+        "cell": "B33",
+        "originalSignature": "AC-1724/2024",
+        "normalizedSignature": "AC-1724/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1724_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-11-17",
+          "J": "2025-11-17"
+        }
+      },
+      {
+        "row": 34,
+        "cell": "B34",
+        "originalSignature": "AC-2107/2024",
+        "normalizedSignature": "AC-2107/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-2107_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-11-17",
+          "J": "2025-11-17"
+        }
+      },
+      {
+        "row": 35,
+        "cell": "B35",
+        "originalSignature": "AC-1431/2023",
+        "normalizedSignature": "AC-1431/2023",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1431_2023.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-11-18",
+          "J": "2025-11-18"
+        }
+      },
+      {
+        "row": 36,
+        "cell": "B36",
+        "originalSignature": "AC-2183/2024",
+        "normalizedSignature": "AC-2183/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-2183_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-11-18",
+          "J": "2025-11-18"
+        }
+      },
+      {
+        "row": 37,
+        "cell": "B37",
+        "originalSignature": "AC-1619/2020",
+        "normalizedSignature": "AC-1619/2020",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1619_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-11-21",
+          "J": "2025-11-21"
+        }
+      },
+      {
+        "row": 38,
+        "cell": "B38",
+        "originalSignature": "AC-1959/2020",
+        "normalizedSignature": "AC-1959/2020",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1959_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-11-26",
+          "J": "2025-11-26"
+        }
+      },
+      {
+        "row": 39,
+        "cell": "B39",
+        "originalSignature": "AC-1643/2022",
+        "normalizedSignature": "AC-1643/2022",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1643_2022.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-11-26",
+          "J": "2025-11-26"
+        }
+      },
+      {
+        "row": 41,
+        "cell": "B41",
+        "originalSignature": "AC-1867/2022",
+        "normalizedSignature": "AC-1867/2022",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1867_2022.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-12-03",
+          "J": "2025-12-03"
+        }
+      },
+      {
+        "row": 44,
+        "cell": "B44",
+        "originalSignature": "AC-1986/2023",
+        "normalizedSignature": "AC-1986/2023",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1986_2023.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-12-18",
+          "J": "2025-12-18"
+        }
+      },
+      {
+        "row": 48,
+        "cell": "B48",
+        "originalSignature": "AC-164/2024",
+        "normalizedSignature": "AC-164/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-164_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-12-29",
+          "J": "2025-12-29"
+        }
+      },
+      {
+        "row": 49,
+        "cell": "B49",
+        "originalSignature": "AC-1987/2023",
+        "normalizedSignature": "AC-1987/2023",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1987_2023.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-12-29",
+          "J": "2025-12-29"
+        }
+      },
+      {
+        "row": 50,
+        "cell": "B50",
+        "originalSignature": "AC-145/2024",
+        "normalizedSignature": "AC-145/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-145_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-12-29",
+          "J": "2025-12-29"
+        }
+      },
+      {
+        "row": 52,
+        "cell": "B52",
+        "originalSignature": "AC-1906/2022",
+        "normalizedSignature": "AC-1906/2022",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1906_2022.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-01-15",
+          "J": "2026-01-15"
+        }
+      },
+      {
+        "row": 53,
+        "cell": "B53",
+        "originalSignature": "AC-208/2021",
+        "normalizedSignature": "AC-208/2021",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-208_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-01-16",
+          "J": "2026-01-16"
+        }
+      },
+      {
+        "row": 55,
+        "cell": "B55",
+        "originalSignature": "AC-1574/2024",
+        "normalizedSignature": "AC-1574/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1574_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-01-27",
+          "J": "2026-01-27"
+        }
+      },
+      {
+        "row": 56,
+        "cell": "B56",
+        "originalSignature": "AC-1658/2020",
+        "normalizedSignature": "AC-1658/2020",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1658_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-01-28",
+          "J": "2026-01-28"
+        }
+      },
+      {
+        "row": 57,
+        "cell": "B57",
+        "originalSignature": "AC-1435/2024",
+        "normalizedSignature": "AC-1435/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1435_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-01-28",
+          "J": "2026-01-28"
+        }
+      },
+      {
+        "row": 60,
+        "cell": "B60",
+        "originalSignature": "AC-1623/2024",
+        "normalizedSignature": "AC-1623/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1623_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-03-12",
+          "J": "2026-03-12"
+        }
+      },
+      {
+        "row": 62,
+        "cell": "B62",
+        "originalSignature": "AC-1604/2024",
+        "normalizedSignature": "AC-1604/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1604_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-04-29",
+          "J": "2026-04-29"
+        }
+      },
+      {
+        "row": 67,
+        "cell": "B67",
+        "originalSignature": "AC-1534/2024",
+        "normalizedSignature": "AC-1534/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1534_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-05-08",
+          "J": "2026-05-08"
+        }
+      },
+      {
+        "row": 69,
+        "cell": "B69",
+        "originalSignature": "AC-1524/2024",
+        "normalizedSignature": "AC-1524/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1524_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-05-13",
+          "J": "2026-05-13"
+        }
+      },
+      {
+        "row": 71,
+        "cell": "B71",
+        "originalSignature": "AC-1428/2024",
+        "normalizedSignature": "AC-1428/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1428_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-06-11",
+          "J": "2026-06-11"
+        }
+      },
+      {
+        "row": 72,
+        "cell": "B72",
+        "originalSignature": "AC-1976/2024",
+        "normalizedSignature": "AC-1976/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1976_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-06-11",
+          "J": "2026-06-11"
+        }
+      },
+      {
+        "row": 73,
+        "cell": "B73",
+        "originalSignature": "AC-1451/2021",
+        "normalizedSignature": "AC-1451/2021",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1451_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-06-12",
+          "J": "2026-06-12"
+        }
+      },
+      {
+        "row": 74,
+        "cell": "B74",
+        "originalSignature": "AC-1773/2024",
+        "normalizedSignature": "AC-1773/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1773_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-06-12",
+          "J": "2026-06-12"
+        }
+      },
+      {
+        "row": 75,
+        "cell": "B75",
+        "originalSignature": "AC-1409/2024",
+        "normalizedSignature": "AC-1409/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1409_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-06-12",
+          "J": "2026-06-12"
+        }
+      },
+      {
+        "row": 76,
+        "cell": "B76",
+        "originalSignature": "AC-1959/2024",
+        "normalizedSignature": "AC-1959/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1959_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-06-15",
+          "J": "2026-06-15"
+        }
+      },
+      {
+        "row": 77,
+        "cell": "B77",
+        "originalSignature": "AC-1697/2021",
+        "normalizedSignature": "AC-1697/2021",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1697_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-06-15",
+          "J": "2026-06-15"
+        }
+      },
+      {
+        "row": 78,
+        "cell": "B78",
+        "originalSignature": "AC-1640/2020",
+        "normalizedSignature": "AC-1640/2020",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1640_2020.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-07-03",
+          "J": "2026-07-03"
+        }
+      },
+      {
+        "row": 80,
+        "cell": "B80",
+        "originalSignature": "AC-17/2024",
+        "normalizedSignature": "AC-17/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-17_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-07-15",
+          "J": "2026-07-15"
+        }
+      },
+      {
+        "row": 81,
+        "cell": "B81",
+        "originalSignature": "AC-1863/2024",
+        "normalizedSignature": "AC-1863/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1863_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-07-15",
+          "J": "2026-07-15"
+        }
+      },
+      {
+        "row": 82,
+        "cell": "B82",
+        "originalSignature": "AC-1421/2024",
+        "normalizedSignature": "AC-1421/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1421_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-07-15",
+          "J": "2026-07-15"
+        }
+      },
+      {
+        "row": 83,
+        "cell": "B83",
+        "originalSignature": "AC-1774/2024",
+        "normalizedSignature": "AC-1774/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1774_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-07-15",
+          "J": "2026-07-15"
+        }
+      },
+      {
+        "row": 88,
+        "cell": "B88",
+        "originalSignature": "AC-1877/2024",
+        "normalizedSignature": "AC-1877/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1877_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-08-07",
+          "J": "2026-08-07"
+        }
+      },
+      {
+        "row": 90,
+        "cell": "B90",
+        "originalSignature": "AC-1744/2024",
+        "normalizedSignature": "AC-1744/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1744_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-08-11",
+          "J": "2026-08-11"
+        }
+      },
+      {
+        "row": 93,
+        "cell": "B93",
+        "originalSignature": "AC-1575/2024",
+        "normalizedSignature": "AC-1575/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1575_2024.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-08-11",
+          "J": "2026-08-11"
+        }
+      },
+      {
+        "row": 94,
+        "cell": "B94",
+        "originalSignature": "AC-1426/2021",
+        "normalizedSignature": "AC-1426/2021",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1426_2021.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-08-11",
+          "J": "2026-08-11"
+        }
+      },
+      {
+        "row": 95,
+        "cell": "B95",
+        "originalSignature": "AC-1644/2023",
+        "normalizedSignature": "AC-1644/2023",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-1644_2023.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-08-26",
+          "J": "2026-08-26"
+        }
+      },
+      {
+        "row": 98,
+        "cell": "B98",
+        "originalSignature": "AC-218/2023",
+        "normalizedSignature": "AC-218/2023",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-218_2023.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-09-14",
+          "J": "2026-09-14"
+        }
+      },
+      {
+        "row": 99,
+        "cell": "B99",
+        "originalSignature": "AC-2117/2022",
+        "normalizedSignature": "AC-2117/2022",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: Brak pliku AC-2117_2022.pdf w ZIP i rozpakowanym folderze. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "MISSING_PDF",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-09-15",
+          "J": "2026-09-15"
+        }
+      }
+    ],
+    "invalidSignatureRows": [
+      {
+        "row": 27,
+        "cell": "B27",
+        "originalSignature": "10022600",
+        "normalizedSignature": "10022600",
+        "signatureCellType": "n",
+        "signatureValid": false,
+        "status": "ERROR",
+        "message": "BŁĄD: Niepoprawna sygnatura 10022600; wymaga poprawienia w XLSX i nazwie PDF. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "INVALID_SIGNATURE",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [
+          "10022600.pdf"
+        ],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-10-31",
+          "J": "2025-10-31"
+        }
+      },
+      {
+        "row": 47,
+        "cell": "B47",
+        "originalSignature": "10022732",
+        "normalizedSignature": "10022732",
+        "signatureCellType": "n",
+        "signatureValid": false,
+        "status": "ERROR",
+        "message": "BŁĄD: Niepoprawna sygnatura 10022732; wymaga poprawienia w XLSX i nazwie PDF. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "INVALID_SIGNATURE",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [
+          "10022732.pdf"
+        ],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2025-12-29",
+          "J": "2025-12-29"
+        }
+      },
+      {
+        "row": 51,
+        "cell": "B51",
+        "originalSignature": "10022963",
+        "normalizedSignature": "10022963",
+        "signatureCellType": "n",
+        "signatureValid": false,
+        "status": "ERROR",
+        "message": "BŁĄD: Niepoprawna sygnatura 10022963; wymaga poprawienia w XLSX i nazwie PDF. Brak potwierdzenia importu w dostarczonym logu.",
+        "codes": [
+          "INVALID_SIGNATURE",
+          "NO_LOG_OK"
+        ],
+        "matchingPdf": [
+          "10022963.pdf"
+        ],
+        "logPresent": false,
+        "logEntries": [],
+        "dates": {
+          "I": "2026-01-02",
+          "J": "2026-01-02"
+        }
+      }
+    ],
+    "emptyPdfRows": [
+      {
+        "row": 86,
+        "cell": "B86",
+        "originalSignature": "AC-1119/2024",
+        "normalizedSignature": "AC-1119/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: AC-1119_2024.pdf: Pusty plik PDF (0 bajtów). Log zawiera Import OK pomimo powyższej rozbieżności.",
+        "codes": [
+          "EMPTY_PDF"
+        ],
+        "matchingPdf": [
+          "AC-1119_2024.pdf"
+        ],
+        "logPresent": true,
+        "logEntries": [
+          {
+            "line": 200,
+            "pdf": "AC-1119_2024.pdf",
+            "signature": "AC-1119/2024"
+          }
+        ],
+        "dates": {
+          "I": "2026-08-07",
+          "J": "2026-08-07"
+        }
+      },
+      {
+        "row": 87,
+        "cell": "B87",
+        "originalSignature": "AC-1162/2024",
+        "normalizedSignature": "AC-1162/2024",
+        "signatureCellType": "s",
+        "signatureValid": true,
+        "status": "ERROR",
+        "message": "BŁĄD: AC-1162_2024.pdf: Pusty plik PDF (0 bajtów). Log zawiera Import OK pomimo powyższej rozbieżności.",
+        "codes": [
+          "EMPTY_PDF"
+        ],
+        "matchingPdf": [
+          "AC-1162_2024.pdf"
+        ],
+        "logPresent": true,
+        "logEntries": [
+          {
+            "line": 240,
+            "pdf": "AC-1162_2024.pdf",
+            "signature": "AC-1162/2024"
+          }
+        ],
+        "dates": {
+          "I": "2026-08-07",
+          "J": "2026-08-07"
+        }
+      }
+    ],
+    "invalidPdfNames": [
+      "10022600.pdf",
+      "10022732.pdf",
+      "10022963.pdf"
+    ],
+    "pdfIntegrityProblems": [
+      {
+        "name": "AC-1119_2024.pdf",
+        "size": 0,
+        "compressedSize": 0,
+        "crc": "00000000",
+        "normalizedSignature": "AC-1119/2024",
+        "signatureValid": true,
+        "issues": [
+          "Pusty plik PDF (0 bajtów)"
+        ],
+        "crcValid": true,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "headerValid": false,
+        "eofPresent": false,
+        "pageCount": null,
+        "containerReadable": false,
+        "extractedFileExists": true,
+        "extractedSize": 0,
+        "extractedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "extractedEqualsZip": true
+      },
+      {
+        "name": "AC-1162_2024.pdf",
+        "size": 0,
+        "compressedSize": 0,
+        "crc": "00000000",
+        "normalizedSignature": "AC-1162/2024",
+        "signatureValid": true,
+        "issues": [
+          "Pusty plik PDF (0 bajtów)"
+        ],
+        "crcValid": true,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "headerValid": false,
+        "eofPresent": false,
+        "pageCount": null,
+        "containerReadable": false,
+        "extractedFileExists": true,
+        "extractedSize": 0,
+        "extractedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "extractedEqualsZip": true
+      }
+    ],
+    "extraPdfWithoutXlsx": [],
+    "extraFolderFiles": [],
+    "missingFolderFiles": [],
+    "duplicateXlsxSignatures": {},
+    "duplicateArchiveNames": {},
+    "duplicatePdfSignatures": {},
+    "duplicateNonemptyPdfContent": [],
+    "duplicateLogSuccess": {},
+    "validPdfWithoutLogSuccess": [],
+    "logSuccessWithoutPdf": [],
+    "logSuccessWithoutXlsx": [],
+    "nonPdfArchiveEntries": [],
+    "dateProblems": [],
+    "costProblems": []
+  },
+  "pdfs": [
+    {
+      "name": "10022600.pdf",
+      "size": 193447,
+      "compressedSize": 187635,
+      "crc": "e6fc573a",
+      "normalizedSignature": "10022600",
+      "signatureValid": false,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "c73c2449319b6cc95cfe634c1a4a9091b362430152a679ce2bcda45c2178ffe1",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 193447,
+      "extractedSha256": "c73c2449319b6cc95cfe634c1a4a9091b362430152a679ce2bcda45c2178ffe1",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "10022732.pdf",
+      "size": 254522,
+      "compressedSize": 240489,
+      "crc": "09a6912e",
+      "normalizedSignature": "10022732",
+      "signatureValid": false,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "def36f56c395843fa752557f1344068009ea1601b764006a48c4ebae4401d03c",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 4,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 254522,
+      "extractedSha256": "def36f56c395843fa752557f1344068009ea1601b764006a48c4ebae4401d03c",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "10022963.pdf",
+      "size": 170270,
+      "compressedSize": 165734,
+      "crc": "ebbe8a26",
+      "normalizedSignature": "10022963",
+      "signatureValid": false,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "d76871359dfa6aefbae678e5c3cd678fc9240106c965cb02b8da6b998dd636e3",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 170270,
+      "extractedSha256": "d76871359dfa6aefbae678e5c3cd678fc9240106c965cb02b8da6b998dd636e3",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1007_2021.pdf",
+      "size": 1101865,
+      "compressedSize": 924787,
+      "crc": "e3acc23a",
+      "normalizedSignature": "AC-1007/2021",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "de7d0591addf09f53a46eb8368f44ddd69f06f3a846fb074c0155e9014839695",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 1101865,
+      "extractedSha256": "de7d0591addf09f53a46eb8368f44ddd69f06f3a846fb074c0155e9014839695",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1024_2023.pdf",
+      "size": 332278,
+      "compressedSize": 317552,
+      "crc": "d414fe90",
+      "normalizedSignature": "AC-1024/2023",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "38817f7e4b3bf53e2c4180bba15920a4fb2b5e97d149b33e6ccb20b3f6a7e644",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 5,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 332278,
+      "extractedSha256": "38817f7e4b3bf53e2c4180bba15920a4fb2b5e97d149b33e6ccb20b3f6a7e644",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1029_2022.pdf",
+      "size": 334053,
+      "compressedSize": 323619,
+      "crc": "b87f265c",
+      "normalizedSignature": "AC-1029/2022",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "9b8be584553eee4883cbe7529bc9e5f148c46f3f10689d2bf8c3f72350e0754f",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 334053,
+      "extractedSha256": "9b8be584553eee4883cbe7529bc9e5f148c46f3f10689d2bf8c3f72350e0754f",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1045_2021.pdf",
+      "size": 498137,
+      "compressedSize": 465346,
+      "crc": "a1c97db9",
+      "normalizedSignature": "AC-1045/2021",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "fe7e3111edd4a07b5b19c1cbfed3dc6d2cc64bf450671b1a3e0cf7b1f1ce2968",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 6,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 498137,
+      "extractedSha256": "fe7e3111edd4a07b5b19c1cbfed3dc6d2cc64bf450671b1a3e0cf7b1f1ce2968",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1049_2024.pdf",
+      "size": 331809,
+      "compressedSize": 317599,
+      "crc": "8da6e716",
+      "normalizedSignature": "AC-1049/2024",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "1d1dd0b838a473d349c0e16266200cbb11235ffff76e6ae0752c5041331f8cb1",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 5,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 331809,
+      "extractedSha256": "1d1dd0b838a473d349c0e16266200cbb11235ffff76e6ae0752c5041331f8cb1",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1084_2023.pdf",
+      "size": 339603,
+      "compressedSize": 321996,
+      "crc": "4cac1db1",
+      "normalizedSignature": "AC-1084/2023",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "3e69917acfbb9344f0a18c97cbb7ea425a2d13815e2b525e6a1217dc73275746",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 6,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 339603,
+      "extractedSha256": "3e69917acfbb9344f0a18c97cbb7ea425a2d13815e2b525e6a1217dc73275746",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1097_2020.pdf",
+      "size": 480012,
+      "compressedSize": 451079,
+      "crc": "02d33bc0",
+      "normalizedSignature": "AC-1097/2020",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "e83d557c832f42a8d4bce45820e7d0e217613b26d56185f3958301624f2ad7f0",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 6,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 480012,
+      "extractedSha256": "e83d557c832f42a8d4bce45820e7d0e217613b26d56185f3958301624f2ad7f0",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1106_2024.pdf",
+      "size": 210313,
+      "compressedSize": 198587,
+      "crc": "07244a68",
+      "normalizedSignature": "AC-1106/2024",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "644082b62dbaef89cb7dee670d73bb499f449b5bd969486afaea27c2ed8508bb",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 210313,
+      "extractedSha256": "644082b62dbaef89cb7dee670d73bb499f449b5bd969486afaea27c2ed8508bb",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1111_2024.pdf",
+      "size": 379286,
+      "compressedSize": 370487,
+      "crc": "d38bc0de",
+      "normalizedSignature": "AC-1111/2024",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "f3f30353c23995563ffc7f43fc03162c6413b3f58565673200274f27c76ef9de",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 379286,
+      "extractedSha256": "f3f30353c23995563ffc7f43fc03162c6413b3f58565673200274f27c76ef9de",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1119_2024.pdf",
+      "size": 0,
+      "compressedSize": 0,
+      "crc": "00000000",
+      "normalizedSignature": "AC-1119/2024",
+      "signatureValid": true,
+      "issues": [
+        "Pusty plik PDF (0 bajtów)"
+      ],
+      "crcValid": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headerValid": false,
+      "eofPresent": false,
+      "pageCount": null,
+      "containerReadable": false,
+      "extractedFileExists": true,
+      "extractedSize": 0,
+      "extractedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1143_2024.pdf",
+      "size": 1038994,
+      "compressedSize": 854517,
+      "crc": "1cd00d24",
+      "normalizedSignature": "AC-1143/2024",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "b783eb9f14d6c4007b97548951c470223145c3789e8622bcef139d4256ab2bdb",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 1038994,
+      "extractedSha256": "b783eb9f14d6c4007b97548951c470223145c3789e8622bcef139d4256ab2bdb",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1162_2024.pdf",
+      "size": 0,
+      "compressedSize": 0,
+      "crc": "00000000",
+      "normalizedSignature": "AC-1162/2024",
+      "signatureValid": true,
+      "issues": [
+        "Pusty plik PDF (0 bajtów)"
+      ],
+      "crcValid": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headerValid": false,
+      "eofPresent": false,
+      "pageCount": null,
+      "containerReadable": false,
+      "extractedFileExists": true,
+      "extractedSize": 0,
+      "extractedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1170_2020.pdf",
+      "size": 1355958,
+      "compressedSize": 977235,
+      "crc": "aec1b418",
+      "normalizedSignature": "AC-1170/2020",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "df7313ae68370a74fc135532e4d780aa4f5baaf0ef608e75c8e8c337a2d4760a",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 4,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 1355958,
+      "extractedSha256": "df7313ae68370a74fc135532e4d780aa4f5baaf0ef608e75c8e8c337a2d4760a",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1175_2024.pdf",
+      "size": 322075,
+      "compressedSize": 307986,
+      "crc": "0bafeb4a",
+      "normalizedSignature": "AC-1175/2024",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "2f0f26febf77f37b08b1b8ff8cefdbecc994a17a5c612016c05baadb6b0fbe51",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 5,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 322075,
+      "extractedSha256": "2f0f26febf77f37b08b1b8ff8cefdbecc994a17a5c612016c05baadb6b0fbe51",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1188_2024.pdf",
+      "size": 204533,
+      "compressedSize": 193292,
+      "crc": "b9173112",
+      "normalizedSignature": "AC-1188/2024",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "ff2aeade1e1e3086590376203c1098c94dddcc736c934eea45389768d565efd3",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 3,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 204533,
+      "extractedSha256": "ff2aeade1e1e3086590376203c1098c94dddcc736c934eea45389768d565efd3",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1190_2024.pdf",
+      "size": 410277,
+      "compressedSize": 381638,
+      "crc": "8cbea4ab",
+      "normalizedSignature": "AC-1190/2024",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "72546ceed9bbb87e38e3112fe321612d9966e0276fe4ba786e7f9dd68efa2dff",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 3,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 410277,
+      "extractedSha256": "72546ceed9bbb87e38e3112fe321612d9966e0276fe4ba786e7f9dd68efa2dff",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1194_2024.pdf",
+      "size": 315049,
+      "compressedSize": 301790,
+      "crc": "066e9d29",
+      "normalizedSignature": "AC-1194/2024",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "0745dbfad642b02ab876bed2d415f004b9fc56e67c8c4af907bd9c6d69f347fc",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 5,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 315049,
+      "extractedSha256": "0745dbfad642b02ab876bed2d415f004b9fc56e67c8c4af907bd9c6d69f347fc",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1210_2024.pdf",
+      "size": 339969,
+      "compressedSize": 322145,
+      "crc": "a76f06ba",
+      "normalizedSignature": "AC-1210/2024",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "09c130d9f9af3f6b8f2bc9fb2782600062d0c557535bbb519e62d06e74c324e9",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 3,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 339969,
+      "extractedSha256": "09c130d9f9af3f6b8f2bc9fb2782600062d0c557535bbb519e62d06e74c324e9",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1219_2023.pdf",
+      "size": 492218,
+      "compressedSize": 459228,
+      "crc": "9cab9ac9",
+      "normalizedSignature": "AC-1219/2023",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "430e1f477b89d2ce76a6f27d5b97916bdc7f78e40dd4bea625b829c3dfcdde45",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 5,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 492218,
+      "extractedSha256": "430e1f477b89d2ce76a6f27d5b97916bdc7f78e40dd4bea625b829c3dfcdde45",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1225_2021.pdf",
+      "size": 205664,
+      "compressedSize": 200590,
+      "crc": "2ce688fb",
+      "normalizedSignature": "AC-1225/2021",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "2ebc0c1d06000f9fed8e5d114a56c04cdaec6fcabed2f022d06e393e83dc15bb",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 205664,
+      "extractedSha256": "2ebc0c1d06000f9fed8e5d114a56c04cdaec6fcabed2f022d06e393e83dc15bb",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1225_2023.pdf",
+      "size": 355376,
+      "compressedSize": 347026,
+      "crc": "b235ca50",
+      "normalizedSignature": "AC-1225/2023",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "bf4730ecd9a8af1d21e88110b22c1724180dca684aa48a3d5f109385cda4a3ba",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 355376,
+      "extractedSha256": "bf4730ecd9a8af1d21e88110b22c1724180dca684aa48a3d5f109385cda4a3ba",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-123_2024.pdf",
+      "size": 901248,
+      "compressedSize": 701359,
+      "crc": "91907abd",
+      "normalizedSignature": "AC-123/2024",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "23c7cc65f69cfcfd6dc52115dd3592fe1bbfd7000c2faea9a3c76469315f63bf",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 901248,
+      "extractedSha256": "23c7cc65f69cfcfd6dc52115dd3592fe1bbfd7000c2faea9a3c76469315f63bf",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1235_2021.pdf",
+      "size": 1331853,
+      "compressedSize": 950280,
+      "crc": "74221a51",
+      "normalizedSignature": "AC-1235/2021",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "3167b46b05cd62f23f17b5e34ad7f774e58366dd0d070563b4d0cf2e74b6019f",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 4,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 1331853,
+      "extractedSha256": "3167b46b05cd62f23f17b5e34ad7f774e58366dd0d070563b4d0cf2e74b6019f",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1293_2021.pdf",
+      "size": 1037138,
+      "compressedSize": 856677,
+      "crc": "c4d5b7ae",
+      "normalizedSignature": "AC-1293/2021",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "c626c2a2b296d5f5d9975e9cdc1e5732abd5208dd64c8f9031418e6c85d7a430",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 1037138,
+      "extractedSha256": "c626c2a2b296d5f5d9975e9cdc1e5732abd5208dd64c8f9031418e6c85d7a430",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-13_2021.pdf",
+      "size": 1139929,
+      "compressedSize": 963853,
+      "crc": "599c45ae",
+      "normalizedSignature": "AC-13/2021",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "0c0d07770164587231e62b6c51a5baf7a7ba05a83eb339fd57f0c071120b01fe",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 1139929,
+      "extractedSha256": "0c0d07770164587231e62b6c51a5baf7a7ba05a83eb339fd57f0c071120b01fe",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1302_2024.pdf",
+      "size": 1686125,
+      "compressedSize": 1340489,
+      "crc": "a4aa290d",
+      "normalizedSignature": "AC-1302/2024",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "080242b1df4de177f99bdc50aa297f7621c9cadda4c7a5a2107c14ee58f27a61",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 4,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 1686125,
+      "extractedSha256": "080242b1df4de177f99bdc50aa297f7621c9cadda4c7a5a2107c14ee58f27a61",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1312_2021.pdf",
+      "size": 1050314,
+      "compressedSize": 871314,
+      "crc": "eacc01d7",
+      "normalizedSignature": "AC-1312/2021",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "e4fba8ff0d4314270885a4610ec287a0585fd90e0157b547b381e93fd5ab8673",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 1050314,
+      "extractedSha256": "e4fba8ff0d4314270885a4610ec287a0585fd90e0157b547b381e93fd5ab8673",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1316_2021.pdf",
+      "size": 1462207,
+      "compressedSize": 1007607,
+      "crc": "6dc1f903",
+      "normalizedSignature": "AC-1316/2021",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "f59eb4787345c0e8c379792eebfb2c1120608584a40a85b62b89c82ea3c52abe",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 4,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 1462207,
+      "extractedSha256": "f59eb4787345c0e8c379792eebfb2c1120608584a40a85b62b89c82ea3c52abe",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1346_2024.pdf",
+      "size": 340719,
+      "compressedSize": 323701,
+      "crc": "d890e727",
+      "normalizedSignature": "AC-1346/2024",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "4341cf7c7ae81566039c1798d6d79adb88b09a85427fce7631750316a632b528",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 6,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 340719,
+      "extractedSha256": "4341cf7c7ae81566039c1798d6d79adb88b09a85427fce7631750316a632b528",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1358_2022.pdf",
+      "size": 329104,
+      "compressedSize": 314288,
+      "crc": "06f7cd0a",
+      "normalizedSignature": "AC-1358/2022",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "06eb0e723b9c0c35d3228660e7bb1fb53ef3b261063806662b7d36769f5c061d",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 5,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 329104,
+      "extractedSha256": "06eb0e723b9c0c35d3228660e7bb1fb53ef3b261063806662b7d36769f5c061d",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1377_2023.pdf",
+      "size": 321755,
+      "compressedSize": 311332,
+      "crc": "bcccb3de",
+      "normalizedSignature": "AC-1377/2023",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "247dfce301b214cc8d47d8d1aa250e28048e85b35fe98f1b7235ce411a89c268",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 321755,
+      "extractedSha256": "247dfce301b214cc8d47d8d1aa250e28048e85b35fe98f1b7235ce411a89c268",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1391_2023.pdf",
+      "size": 204831,
+      "compressedSize": 193646,
+      "crc": "95d0ab00",
+      "normalizedSignature": "AC-1391/2023",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "2d9ac2661b22f441752798b329480ff628ddd5d5cf887351fd33367460a183c5",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 3,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 204831,
+      "extractedSha256": "2d9ac2661b22f441752798b329480ff628ddd5d5cf887351fd33367460a183c5",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1403_2023.pdf",
+      "size": 808596,
+      "compressedSize": 600527,
+      "crc": "598b4c31",
+      "normalizedSignature": "AC-1403/2023",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "59591b2e22b02201ef822136b184217dd7b9bac89a4672e5cca835e5369da308",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 2,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 808596,
+      "extractedSha256": "59591b2e22b02201ef822136b184217dd7b9bac89a4672e5cca835e5369da308",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1403_2024.pdf",
+      "size": 346275,
+      "compressedSize": 329254,
+      "crc": "3dfcfc07",
+      "normalizedSignature": "AC-1403/2024",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "5416980179077d11723d85d3fd6e936a0fde9ff813fbce62e84ea3368531b13d",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 4,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 346275,
+      "extractedSha256": "5416980179077d11723d85d3fd6e936a0fde9ff813fbce62e84ea3368531b13d",
+      "extractedEqualsZip": true
+    },
+    {
+      "name": "AC-1404_2022.pdf",
+      "size": 1899158,
+      "compressedSize": 1582087,
+      "crc": "d31c6d5a",
+      "normalizedSignature": "AC-1404/2022",
+      "signatureValid": true,
+      "issues": [],
+      "crcValid": true,
+      "sha256": "cb056f64ccea1659ce95e3a600db094f79f52069f4aaf30fd9b567f20d48fd78",
+      "headerValid": true,
+      "eofPresent": true,
+      "pageCount": 4,
+      "containerReadable": true,
+      "encrypted": false,
+      "extractedFileExists": true,
+      "extractedSize": 1899158,
+      "extractedSha256": "cb056f64ccea1659ce95e3a600db094f79f52069f4aaf30fd9b567f20d48fd78",
+      "extractedEqualsZip": true
+    }
+  ],
+  "workbookLayout": {
+    "sheetName": "Arkusz1",
+    "dimension": "A1:Y102",
+    "merges": [
+      "W1:W2",
+      "X1:X2",
+      "Y1:Y2",
+      "I1:I2",
+      "J1:J2",
+      "K1:M1",
+      "N1:N2",
+      "O1:S1",
+      "T1:V1",
+      "A1:A2",
+      "B1:B2",
+      "C1:C2",
+      "D1:D2",
+      "E1:E2",
+      "F1:H1"
+    ],
+    "columns": [
+      {
+        "min": "1",
+        "max": "1",
+        "width": "4",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "2",
+        "max": "2",
+        "width": "12.6640625",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "3",
+        "max": "3",
+        "width": "13.21875",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "4",
+        "max": "4",
+        "width": "76.21875",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "5",
+        "max": "5",
+        "width": "51.77734375",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "6",
+        "max": "6",
+        "width": "28.109375",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "7",
+        "max": "7",
+        "width": "25.109375",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "8",
+        "max": "8",
+        "width": "17.6640625",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "9",
+        "max": "9",
+        "width": "14.21875",
+        "style": "1",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "10",
+        "max": "10",
+        "width": "14",
+        "style": "1",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "11",
+        "max": "11",
+        "width": "12.88671875",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "12",
+        "max": "12",
+        "width": "7.44140625",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "13",
+        "max": "13",
+        "width": "11.44140625",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "14",
+        "max": "14",
+        "width": "15.5546875",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "15",
+        "max": "15",
+        "width": "17.77734375",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "16",
+        "max": "16",
+        "width": "15.33203125",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "17",
+        "max": "17",
+        "width": "9.6640625",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "18",
+        "max": "18",
+        "width": "12.21875",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "19",
+        "max": "19",
+        "width": "40.109375",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "20",
+        "max": "20",
+        "width": "30",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "21",
+        "max": "21",
+        "width": "7.109375",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "22",
+        "max": "22",
+        "width": "12.88671875",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "23",
+        "max": "23",
+        "width": "8.5546875",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "24",
+        "max": "24",
+        "width": "18.77734375",
+        "bestFit": "1",
+        "customWidth": "1"
+      },
+      {
+        "min": "25",
+        "max": "25",
+        "width": "21.33203125",
+        "bestFit": "1",
+        "customWidth": "1"
+      }
+    ],
+    "sheetFormatPr": {
+      "defaultRowHeight": "14.4",
+      "{http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac}dyDescent": "0.3"
+    },
+    "headers": [
+      {
+        "row": 1,
+        "cells": {
+          "A": {
+            "reference": "A1",
+            "value": "L.p",
+            "type": "s",
+            "style": "2"
+          },
+          "B": {
+            "reference": "B1",
+            "value": "Sygnatura",
+            "type": "s",
+            "style": "2"
+          },
+          "C": {
+            "reference": "C1",
+            "value": "Nr ewidencyjny",
+            "type": "s",
+            "style": "2"
+          },
+          "D": {
+            "reference": "D1",
+            "value": "Nazwisko, imię",
+            "type": "s",
+            "style": "2"
+          },
+          "E": {
+            "reference": "E1",
+            "value": "Adres pozwanego",
+            "type": "s",
+            "style": "2"
+          },
+          "F": {
+            "reference": "F1",
+            "value": "Należność dochodzona w pozwie:",
+            "type": "s",
+            "style": "2"
+          },
+          "G": {
+            "reference": "G1",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "H": {
+            "reference": "H1",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "I": {
+            "reference": "I1",
+            "value": "Data dokumentu",
+            "type": "s",
+            "style": "3"
+          },
+          "J": {
+            "reference": "J1",
+            "value": "Data otrzymania",
+            "type": "s",
+            "style": "4"
+          },
+          "K": {
+            "reference": "K1",
+            "value": "Sąd orzekający",
+            "type": "s",
+            "style": "2"
+          },
+          "L": {
+            "reference": "L1",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "M": {
+            "reference": "M1",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "N": {
+            "reference": "N1",
+            "value": "Sygnatura sądowa",
+            "type": "s",
+            "style": "4"
+          },
+          "O": {
+            "reference": "O1",
+            "value": "Koszty postępowania",
+            "type": "s",
+            "style": "2"
+          },
+          "P": {
+            "reference": "P1",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "Q": {
+            "reference": "Q1",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "R": {
+            "reference": "R1",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "S": {
+            "reference": "S1",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "T": {
+            "reference": "T1",
+            "value": "Należności przekazane do egzekucji",
+            "type": "s",
+            "style": "2"
+          },
+          "U": {
+            "reference": "U1",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "V": {
+            "reference": "V1",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "W": {
+            "reference": "W1",
+            "value": "Komornik",
+            "type": "s",
+            "style": "4"
+          },
+          "X": {
+            "reference": "X1",
+            "value": "Sygnatura komornicza",
+            "type": "s",
+            "style": "4"
+          },
+          "Y": {
+            "reference": "Y1",
+            "value": "Pełnomocnik",
+            "type": "s",
+            "style": "2"
+          }
+        }
+      },
+      {
+        "row": 2,
+        "cells": {
+          "A": {
+            "reference": "A2",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "B": {
+            "reference": "B2",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "C": {
+            "reference": "C2",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "D": {
+            "reference": "D2",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "E": {
+            "reference": "E2",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          },
+          "F": {
+            "reference": "F2",
+            "value": "Należność główna",
+            "type": "s",
+            "style": "6"
+          },
+          "G": {
+            "reference": "G2",
+            "value": "w tym odsetki skapitalizowane",
+            "type": "s",
+            "style": "7"
+          },
+          "H": {
+            "reference": "H2",
+            "value": "Wezwania do zapłaty",
+            "type": "s",
+            "style": "7"
+          },
+          "I": {
+            "reference": "I2",
+            "value": "",
+            "type": "n",
+            "style": "3"
+          },
+          "J": {
+            "reference": "J2",
+            "value": "",
+            "type": "n",
+            "style": "8"
+          },
+          "K": {
+            "reference": "K2",
+            "value": "Sąd",
+            "type": "s",
+            "style": "9"
+          },
+          "L": {
+            "reference": "L2",
+            "value": "Wydział ",
+            "type": "s",
+            "style": "9"
+          },
+          "M": {
+            "reference": "M2",
+            "value": "Miejscowość",
+            "type": "s",
+            "style": "9"
+          },
+          "N": {
+            "reference": "N2",
+            "value": "",
+            "type": "n",
+            "style": "8"
+          },
+          "O": {
+            "reference": "O2",
+            "value": "koszty sądowe",
+            "type": "s",
+            "style": "9"
+          },
+          "P": {
+            "reference": "P2",
+            "value": "koszty zastępstwa",
+            "type": "s",
+            "style": "9"
+          },
+          "Q": {
+            "reference": "Q2",
+            "value": "koszty inne",
+            "type": "s",
+            "style": "9"
+          },
+          "R": {
+            "reference": "R2",
+            "value": "koszty klauzuli",
+            "type": "s",
+            "style": "9"
+          },
+          "S": {
+            "reference": "S2",
+            "value": "koszty zastępstwa w postępowaniu klauzulowym ",
+            "type": "s",
+            "style": "10"
+          },
+          "T": {
+            "reference": "T2",
+            "value": "Należność głowna",
+            "type": "s",
+            "style": "7"
+          },
+          "U": {
+            "reference": "U2",
+            "value": "Odsetki",
+            "type": "s",
+            "style": "7"
+          },
+          "V": {
+            "reference": "V2",
+            "value": "Koszty procesu",
+            "type": "s",
+            "style": "7"
+          },
+          "W": {
+            "reference": "W2",
+            "value": "",
+            "type": "n",
+            "style": "8"
+          },
+          "X": {
+            "reference": "X2",
+            "value": "",
+            "type": "n",
+            "style": "8"
+          },
+          "Y": {
+            "reference": "Y2",
+            "value": "",
+            "type": "n",
+            "style": "2"
+          }
+        }
+      }
+    ],
+    "printAreaNames": [],
+    "rowAttributes": [
+      {
+        "row": 1,
+        "height": "24",
+        "customHeight": "1"
+      },
+      {
+        "row": 2,
+        "height": "36.75",
+        "customHeight": "1"
+      },
+      {
+        "row": 3,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 4,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 5,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 6,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 7,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 8,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 9,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 10,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 11,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 12,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 13,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 14,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 15,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 16,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 17,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 18,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 19,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 20,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 21,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 22,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 23,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 24,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 25,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 26,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 27,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 28,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 29,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 30,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 31,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 32,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 33,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 34,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 35,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 36,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 37,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 38,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 39,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 40,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 41,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 42,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 43,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 44,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 45,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 46,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 47,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 48,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 49,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 50,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 51,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 52,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 53,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 54,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 55,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 56,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 57,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 58,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 59,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 60,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 61,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 62,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 63,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 64,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 65,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 66,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 67,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 68,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 69,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 70,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 71,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 72,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 73,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 74,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 75,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 76,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 77,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 78,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 79,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 80,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 81,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 82,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 83,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 84,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 85,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 86,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 87,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 88,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 89,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 90,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 91,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 92,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 93,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 94,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 95,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 96,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 97,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 98,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 99,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 100,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 101,
+        "height": null,
+        "customHeight": null
+      },
+      {
+        "row": 102,
+        "height": null,
+        "customHeight": null
+      }
+    ]
+  }
+}

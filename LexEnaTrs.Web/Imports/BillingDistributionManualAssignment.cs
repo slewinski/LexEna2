@@ -56,11 +56,10 @@ namespace LexEnaTrs.Web
             if (matches.Length != 1)
                 throw new InvalidOperationException("Wybrana sprawa nie należy do tej propozycji podziału.");
             BillingDistributionCase item = matches[0];
-            if (!item.Eligible || item.StatusId != DistributionWaitingStatusId || item.Decreed || !item.AssignedUnitId.HasValue)
-                throw new InvalidOperationException("Zmień kancelarię tylko dla sprawy ujętej w propozycji i nadal mającej status Wieny 85.");
-            if (!String.IsNullOrWhiteSpace(item.AssignmentBlockReason) ||
-                (!item.FixedUnitId.HasValue && (item.PreviousWienaCaseId.HasValue || item.PreviousWienaFirmaId.HasValue)))
-                throw new InvalidOperationException("Dane wcześniejszej kancelarii wymagają wyjaśnienia. Odśwież podział po poprawieniu konfiguracji.");
+            if (!item.Eligible || item.ExcludedFromDistribution || item.Decreed || !item.AssignedUnitId.HasValue)
+                throw new InvalidOperationException("Zmień kancelarię tylko dla niewykluczonej sprawy ujętej w propozycji podziału.");
+            if (!String.IsNullOrWhiteSpace(item.AssignmentBlockReason))
+                throw new InvalidOperationException("Sprawa wymaga wyjaśnienia: " + item.AssignmentBlockReason);
             // Offices are loaded from configured participants, including those not
             // selected for the automatic split of this particular batch.
             var targets = distribution.Offices.Where(o => o.UnitId == unitId && o.WienaFirmaId > 0).ToArray();

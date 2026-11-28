@@ -89,7 +89,7 @@ namespace LexEnaTrs.Web
         [Invoke, RequiresAuthentication]
         public string GetBillingImportBatchXml(Guid batchId, int firma)
         {
-            try { return FindBillingBatch(batchId, firma).ImportXml; }
+            try { return GetBillingImportBatchDisplayXml(FindBillingBatch(batchId, firma)); }
             catch (Exception ex) { return BatchError(ex); }
         }
 

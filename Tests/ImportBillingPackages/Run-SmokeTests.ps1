@@ -27,7 +27,8 @@ try {
         '/reference:System.dll', '/reference:System.Core.dll',
         '/reference:System.Data.dll', '/reference:System.Data.Entity.dll',
         '/reference:System.Xml.dll', '/reference:System.Runtime.Serialization.dll',
-        (Join-Path $PSScriptRoot 'SmokeTests.cs')
+        (Join-Path $PSScriptRoot 'SmokeTests.cs'),
+        (Join-Path $PSScriptRoot 'BillingReportSmokeTests.cs')
     )
     & $compiler @compilerArgs
     if ($LASTEXITCODE -ne 0) { throw 'Nie udalo sie skompilowac smoke testow.' }

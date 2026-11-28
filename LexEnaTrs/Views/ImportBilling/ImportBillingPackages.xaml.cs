@@ -25,6 +25,9 @@ namespace LexEnaTrs.Views
         private bool restoring;
         private bool dirty;
         private bool registerAttempted;
+        private bool updatingExclusionSelection;
+        private bool exclusionConfirmationOpen;
+        private bool exclusionOutcomeUnknown;
         private bool updatingBatchSelection;
         private int batchOpenVersion;
         private int historyRequestVersion;
@@ -58,6 +61,7 @@ namespace LexEnaTrs.Views
             CasesGrid.ItemsSource = rows;
             dirty = false;
             registerAttempted = false;
+            exclusionOutcomeUnknown = false;
             BatchName.Text = "";
             BatchYear.Value = DateTime.Today.Year;
             BookingDate.SelectedValue = DateTime.Today;
@@ -81,21 +85,39 @@ namespace LexEnaTrs.Views
             RegisterButton.IsEnabled = draft && rows != null && rows.Any(r => r.czyrej && r.CanImport);
             DeleteBatchButton.IsEnabled = CanDeleteCurrentBatch();
             DistributionButton.IsEnabled = currentBatch != null &&
-                (currentBatch.Status == "Completed" || currentBatch.Status == "Partial");
+                (currentBatch.Status == "Completed" || currentBatch.Status == "Partial") &&
+                !BusyIndicator.IsBusy && !exclusionConfirmationOpen && !exclusionOutcomeUnknown;
+            ExclusionActions.Visibility = currentBatch != null &&
+                (currentBatch.Status == "Completed" || currentBatch.Status == "Partial")
+                ? Visibility.Visible : Visibility.Collapsed;
+            ExcludeCasesButton.IsEnabled = CanExcludeCurrentBatch() && rows.Any(r => r.SelectedForExclusion && r.CanExcludeFromDistribution);
         }
 
         private void Distribution_Click(object sender, RoutedEventArgs e)
         {
-            if (currentBatch == null || (currentBatch.Status != "Completed" && currentBatch.Status != "Partial")) return;
+            if (!DistributionButton.IsEnabled || currentBatch == null) return;
             Guid openedBatchId = currentBatch.Id;
             int openedBatchVersion = batchOpenVersion;
+            var view = new BillingDistributionView(currentBatch.Id, LexEnaKonfiguracja.Firma, currentBatch.Name);
             var window = new RadWindow
             {
                 Header = "Podział spraw na kancelarie",
-                Content = new BillingDistributionView(currentBatch.Id, LexEnaKonfiguracja.Firma, currentBatch.Name),
+                Content = view,
                 Width = Math.Max(720, Math.Min(1180, Application.Current.Host.Content.ActualWidth - 40)),
-                Height = Math.Max(500, Math.Min(760, Application.Current.Host.Content.ActualHeight - 40)),
+                Height = Math.Max(400, Math.Min(720, Application.Current.Host.Content.ActualHeight - 100)),
                 WindowStartupLocation = Telerik.Windows.Controls.WindowStartupLocation.CenterScreen
+            };
+            bool closeApproved = false;
+            view.CloseRequested += (s, args) =>
+            {
+                closeApproved = true;
+                Dispatcher.BeginInvoke(() => window.Close());
+            };
+            window.PreviewClosed += (s, args) =>
+            {
+                if (closeApproved) return;
+                args.Cancel = true;
+                view.RequestClose();
             };
             window.Closed += (s, args) =>
             {
@@ -107,6 +129,84 @@ namespace LexEnaTrs.Views
                 RefreshHistory(sameBatch ? (Guid?)openedBatchId : null);
             };
             window.ShowDialog();
+        }
+
+        private bool CanExcludeCurrentBatch()
+        {
+            return !BusyIndicator.IsBusy && !exclusionConfirmationOpen && !exclusionOutcomeUnknown &&
+                currentBatch != null && (currentBatch.Status == "Completed" || currentBatch.Status == "Partial") &&
+                currentBatch.DistributionState == "Planning" && rows != null;
+        }
+
+        private void ExcludeCases_Click(object sender, RoutedEventArgs e)
+        {
+            CasesGrid.CommitEdit();
+            if (!CanExcludeCurrentBatch()) return;
+            int[] caseIds = rows.Where(r => r.SelectedForExclusion && r.CanExcludeFromDistribution && r.WienaCaseId > 0)
+                .Select(r => r.WienaCaseId).Distinct().OrderBy(id => id).ToArray();
+            if (caseIds.Length == 0) return;
+            Guid batchId = currentBatch.Id;
+            int openVersion = batchOpenVersion;
+            exclusionConfirmationOpen = true;
+            SetEditingState();
+            RadWindow.Confirm(String.Format(polish,
+                "Wykluczyć z podziału {0} spraw z paczki „{1}”? Sprawy otrzymają w Wienie kolejne sygnatury z symbolem EZRM w roku {2}. Zapisana propozycja podziału zostanie unieważniona.",
+                caseIds.Length, currentBatch.Name, currentBatch.Year), (s, args) =>
+                {
+                    exclusionConfirmationOpen = false;
+                    SetEditingState();
+                    if (args.DialogResult != true || openVersion != batchOpenVersion || currentBatch == null ||
+                        currentBatch.Id != batchId || !CanExcludeCurrentBatch()) return;
+                    ExcludeCases(batchId, caseIds);
+                });
+        }
+
+        private void ExcludeCases(Guid batchId, int[] caseIds)
+        {
+            int requestVersion = ++batchOpenVersion;
+            ++historyRequestVersion;
+            exclusionOutcomeUnknown = true;
+            BusyIndicator.BusyContent = "Nadawanie sygnatur EZRM i wykluczanie spraw z podziału...";
+            BusyIndicator.IsBusy = true;
+            SetEditingState();
+            try
+            {
+                new LexEnaMeritumDomainContext().ExcludeBillingImportBatchCases(batchId, LexEnaKonfiguracja.Firma, caseIds, result =>
+                {
+                    if (requestVersion != batchOpenVersion || currentBatch == null || currentBatch.Id != batchId)
+                    {
+                        if (result.HasError) result.MarkErrorAsHandled();
+                        return;
+                    }
+                    string xml;
+                    if (TryReadResult(result, out xml))
+                    {
+                        try
+                        {
+                            SetImport(Deserialize(xml));
+                            exclusionOutcomeUnknown = false;
+                            // BillingImportBatch is a read-only RIA entity. The server
+                            // invalidates the proposal; RefreshHistory below reloads it.
+                            StateInfo.Text = "Sprawy otrzymały sygnatury EZRM i zostały wykluczone z podziału. Dla pozostałych spraw wygeneruj nową propozycję podziału.";
+                        }
+                        catch (Exception ex)
+                        {
+                            ErrorWindow.CreateNew(ex, "Nie odczytano wyniku wykluczenia. Trwa ponowny odczyt paczki.");
+                        }
+                    }
+                    if (exclusionOutcomeUnknown)
+                        StateInfo.Text = "Nie potwierdzono wyniku wykluczenia. Trwa odświeżanie paczki; sprawdź aktualne sygnatury przed kolejną operacją.";
+                    SetEditingState();
+                    RefreshHistory(batchId);
+                }, null);
+            }
+            catch (Exception ex)
+            {
+                BusyIndicator.IsBusy = false;
+                ErrorWindow.CreateNew(ex, "Nie potwierdzono wyniku wykluczenia. Trwa ponowny odczyt paczki.");
+                SetEditingState();
+                RefreshHistory(batchId);
+            }
         }
 
         private void WithDiscardConfirmation(Action action, Action cancelled = null)
@@ -180,10 +280,11 @@ namespace LexEnaTrs.Views
 
         private void Refresh_Click(object sender, RoutedEventArgs e)
         {
-            // Refreshing the list must not discard unsaved selections in the open draft.
-            if (currentBatch != null && !dirty) RefreshHistory(currentBatch.Id);
-            else if (currentBatch == null) RefreshSymbols(() => RefreshHistory(null));
-            else RefreshHistory(null);
+            WithDiscardConfirmation(() =>
+            {
+                if (currentBatch != null) RefreshHistory(currentBatch.Id);
+                else RefreshSymbols(() => RefreshHistory(null));
+            });
         }
 
         private void RefreshSymbols(Action completed)
@@ -269,13 +370,6 @@ namespace LexEnaTrs.Views
             WithDiscardConfirmation(() => OpenBatch(selected.Batch), RestoreCurrentBatchSelection);
         }
 
-        private void OpenBatch_Click(object sender, RoutedEventArgs e)
-        {
-            var selected = BatchGrid.SelectedItem as BatchListRow;
-            if (selected == null) { AlertMsg.Show("Wybierz paczkę z historii."); return; }
-            WithDiscardConfirmation(() => OpenBatch(selected.Batch), RestoreCurrentBatchSelection);
-        }
-
         private void OpenBatch(BillingImportBatch batch)
         {
             int requestVersion = ++batchOpenVersion;
@@ -295,6 +389,7 @@ namespace LexEnaTrs.Views
                 {
                     var parsed = Deserialize(xml);
                     currentBatch = batch;
+                    exclusionOutcomeUnknown = false;
                     registerAttempted = batch.Status != "Draft";
                     restoring = true;
                     BatchName.Text = batch.Name;
@@ -428,6 +523,23 @@ namespace LexEnaTrs.Views
 
         private void Row_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
+            if (e.PropertyName == "SelectedForExclusion")
+            {
+                if (restoring || updatingExclusionSelection || rows == null) return;
+                var selected = sender as SprImportDescriptor;
+                if (selected == null || !rows.Contains(selected)) return;
+                updatingExclusionSelection = true;
+                try
+                {
+                    bool excluded = selected.SelectedForExclusion && selected.CanExcludeFromDistribution && CanExcludeCurrentBatch();
+                    foreach (var item in rows.Where(r => r.WienaCaseId == selected.WienaCaseId))
+                        item.SelectedForExclusion = excluded && item.CanExcludeFromDistribution;
+                }
+                finally { updatingExclusionSelection = false; }
+                UpdateSummary();
+                SetEditingState();
+                return;
+            }
             if (restoring || currentBatch == null || currentBatch.Status != "Draft") return;
             var row = (SprImportDescriptor)sender;
             if (!row.CanImport && row.czyrej)
@@ -439,6 +551,29 @@ namespace LexEnaTrs.Views
             dirty = true;
             UpdateSummary();
             SetEditingState();
+        }
+
+        private void CasesGrid_SelectionChanged(object sender, SelectionChangeEventArgs e)
+        {
+            // Ignore selection changes bubbled from the nested receivables grid.
+            if (!e.AddedItems.OfType<SprImportDescriptor>().Any() &&
+                !e.RemovedItems.OfType<SprImportDescriptor>().Any()) return;
+            bool selected = CasesGrid.SelectedItem is SprImportDescriptor;
+            ToggleCaseDetailsButton.IsEnabled = selected;
+            SetCaseDetailsVisible(selected);
+        }
+
+        private void ToggleCaseDetails_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(CasesGrid.SelectedItem is SprImportDescriptor)) return;
+            SetCaseDetailsVisible(CasesGrid.RowDetailsVisibilityMode == GridViewRowDetailsVisibilityMode.Collapsed);
+        }
+
+        private void SetCaseDetailsVisible(bool visible)
+        {
+            CasesGrid.RowDetailsVisibilityMode = visible
+                ? GridViewRowDetailsVisibilityMode.VisibleWhenSelected : GridViewRowDetailsVisibilityMode.Collapsed;
+            ToggleCaseDetailsButton.Content = visible ? "Zwiń należności" : "Pokaż należności";
         }
 
         private void CasesGrid_CellEditEnded(object sender, GridViewCellEditEndedEventArgs e)
@@ -460,6 +595,10 @@ namespace LexEnaTrs.Views
                 "Pozycje XML: {0}  |  Sprawy: {1}  |  Wybrano spraw: {2}  |  Kwota wybranych należności: {3:N2} zł  |  W Wienie: {4}{5}",
                 rows.Count, cases, selectedCases, selected.Sum(r => r.BatchAmount), saved,
                 dirty ? "  |  Niezapisane zmiany" : "");
+            if (currentBatch != null && (currentBatch.Status == "Completed" || currentBatch.Status == "Partial"))
+                Summary.Text += String.Format(polish, "  |  Wykluczone: {0}  |  Zaznaczone do wykluczenia: {1}",
+                    rows.Where(r => r.ExcludedFromDistribution && r.WienaCaseId > 0).Select(r => r.WienaCaseId).Distinct().Count(),
+                    rows.Where(r => r.SelectedForExclusion && r.CanExcludeFromDistribution).Select(r => r.WienaCaseId).Distinct().Count());
         }
 
         private bool TrySerializeSelection(out string document)
@@ -557,7 +696,7 @@ namespace LexEnaTrs.Views
             switch (batch.Status)
             {
                 case "Draft": return "Paczka przygotowana. Sprawdź wybór spraw i odsetki. Pozycje o wspólnej sygnaturze zostaną połączone w jedną sprawę w Wienie. Zapisz wybór przed opuszczeniem ekranu.";
-                case "Completed": return "Wybrane sprawy zapisano w poczekalni Wieny. Otwórz „Podział na kancelarie”, aby rozdzielić sprawy z aktualnym statusem 85. Pozostałe sprawy będą widoczne jako pominięte.";
+                case "Completed": return "Wybrane sprawy zapisano w poczekalni Wieny. Zaznacz sprawy do wykluczenia i użyj „Wyklucz z podziału”, aby nadać im sygnatury EZRM. Pozostałe sprawy możesz rozdzielić przez „Podział na kancelarie”. Status sprawy nie ogranicza podziału.";
                 case "Partial": return "Zapis zakończył się z błędami. Sprawdź informacje przy sprawach oraz wynik w Wienie. Ponowny zapis tej paczki jest zablokowany.";
                 case "Processing": return "Zapis jest w toku albo został przerwany. Odśwież historię; jeśli stan się utrzymuje, wynik wymaga weryfikacji w Wienie. Ponowny zapis jest zablokowany.";
                 default: return "Wynik importu wymaga weryfikacji w Wienie. Ponowny zapis tej paczki jest zablokowany.";

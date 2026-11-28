@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -13,7 +14,7 @@ using LexEnaTrs.Web;
 using LexEnaTrs.Web.Models;
 
 // No database access or service instances. The translation check uses only embedded EDMX metadata.
-internal static class SmokeTests
+internal static partial class SmokeTests
 {
     private static Type serviceType;
     private static int passed;
@@ -58,16 +59,27 @@ internal static class SmokeTests
         Check("Polish text, decimals and identifiers survive XML/base64", SerializationRoundTrip);
         Check("selection serialization skips invalid recipient data and preserves trusted snapshot", SelectionSkipsRecipientGraph);
         Check("minimal selections still reject missing, duplicate and unknown row keys", MinimalSelectionKeysAreValidated);
-        Check("distribution uses the newest active Wiena status, not any historic waiting status", CurrentDistributionStatus);
+        Check("informational status display uses the newest active Wiena status", CurrentDistributionStatus);
         Check("new waiting cases belong to the owning branch independently of the region", DistributionUsesOwningCompany);
-        Check("distribution still excludes other companies, deleted cases and non-waiting statuses", DistributionEligibilityGuards);
+        Check("distribution excludes EZRM cases independently of their status and preserves ownership guards", DistributionEligibilityGuards);
+        Check("EZRM symbol classification translates through Wiena metadata without a database connection", DistributionQuerySqlTranslation);
+        Check("receipt materialization avoids mixed-model assembly loading and keeps Wiena queries usable", BillingMetadataIsolation);
+        Check("receipt outputs reject ambiguous or incomplete confirmations without accepting a retry", BillingReceiptOutputGuards);
         Check("history identifiers preserve leading zeroes and reject malformed PESEL/NIP", HistoryIdentifierNormalization);
         Check("history query scopes by owning company and keeps independent customer numbers", HistoryQueryScope);
         Check("history query and normalized key filters translate to SQL without opening a connection", HistoryQuerySqlTranslation);
         Check("history matches each debtor key and selects the latest previous office", HistoryLatestAssignment);
         Check("history ignores invalid identities, later cases and cases from the current batch", HistoryFalseMatchesAreIgnored);
         Check("history distinguishes absent case data from a case with no match keys", HistoryMissingCurrentCaseIsBlocked);
-        Check("history combines debtor links and blocks an unavailable latest office", HistoryMultipleDebtorsAndUnavailableOffice);
+        Check("history combines debtor links and frees a case whose latest office does not participate", HistoryMultipleDebtorsAndUnavailableOffice);
+        Check("nonparticipating debtor history permits allocation, reopening, manual changes and approval", HistoryNonparticipatingOfficeWorkflow);
+        Check("related office history matches customer number, PESEL and NIP and balances the parent offices", HistoryRelatedIdentifiers);
+        Check("related office history keeps the latest case and ignores nonparticipating parents", HistoryRelatedLatestOffice);
+        Check("related office changes invalidate stale proposals and preserve explicit manual choices", HistoryRelatedProposalWorkflow);
+        Check("related office resolution rejects ambiguous links and resolves only the explicit parent", HistoryRelatedMappingGuards);
+        Check("related office configuration preserves retained inactive offices and accepts removals", RelatedOfficeConfigurationChanges);
+        Check("related office configuration rejects self-links, duplicate ownership and stale edits", RelatedOfficeConfigurationGuards);
+        Check("related office queries translate through LexEna metadata without opening a connection", RelatedOfficeQuerySqlTranslation);
         Check("distribution groups imported cases and retains failed import rows", DistributionCaseGrouping);
         Check("saved distribution restores only current eligible cases and unchanged office mappings", RestoreCurrentDistribution);
         Check("saved distributions reject a different batch and ignore ambiguous records", RestoreInvalidDistribution);
@@ -83,15 +95,25 @@ internal static class SmokeTests
         Check("symbol choices merge equivalent designations and identify their branches", DistributionSymbolChoiceGrouping);
         Check("symbol choice queries translate to SQL without cases, yearly counters or open connections", DistributionSymbolChoiceSqlTranslation);
         Check("approval preserves the exact saved allocation including fixed cases and exclusions", DistributionApprovalUnchangedProposal);
+        Check("status changes and missing statuses do not prevent distribution approval or manual assignment", DistributionStatusIndependentWorkflow);
         Check("approval rejects stale case eligibility, amount, signature and debtor history", DistributionApprovalChangedCases);
         Check("approval rejects changed offices, symbols and invalid assignments", DistributionApprovalChangedOffices);
         Check("approval is available only for a complete current proposal with valid symbols", DistributionApprovalAvailability);
         Check("approval rejects a stale client revision and keeps locked results stable", DistributionApprovalRevisionAndLockedResult);
         Check("decree refuses cases moved or assigned outside the batch waiting room", DistributionApprovalSourceCaseGuards);
-        Check("numbering includes deleted cases and separates branch, symbol and year", DistributionNumberingScope);
+        Check("numbering tolerates historical duplicates, includes deleted cases and separates branch, symbol and year", DistributionNumberingScope);
         Check("decree updates the existing case and preserves its accounts and registration", DistributionCaseMutation);
         Check("offices sharing a symbol share consecutive numbers and other symbols have independent counters", DistributionCaseCounters);
         Check("invalid decree numbers leave both case and receipt unchanged", DistributionCaseMutationFailure);
+        Check("exclusion accepts only trusted imported cases in an editable completed batch", BillingExclusionSelectionGuards);
+        Check("EZRM exclusion continues after historical duplicates, preserves case data and is idempotent", BillingExclusionMutation);
+        Check("EZRM exclusion assigns the configured office without changing financial data or retrying its assignment", BillingExclusionOfficeMutation);
+        Check("EZRM default office validation accepts only active Wiena offices", BillingExclusionOfficeValidation);
+        Check("EZRM default office changes reject stale configuration and malformed identifiers", BillingExclusionOfficeConfigurationGuards);
+        Check("EZRM configuration is restricted to the server-configured company", BillingExclusionOfficeCompanyScope);
+        Check("EZRM exclusion rejects changed source cases and invalid numbering without mutation", BillingExclusionMutationGuards);
+        Check("first-screen exclusion state comes from live Wiena symbols and preserves XML signatures", BillingExclusionDisplay);
+        Check("EZRM signatures remain visible before a proposal, after target changes and for entirely excluded batches", DistributionEzrmSignatureBeforeAllocation);
         Check("signature preview continues per-symbol numbering without changing cases or reserving counters", DistributionSignaturePreviewNumbers);
         Check("signature preview follows manual reassignment and refreshed counters", DistributionSignaturePreviewRefresh);
         Check("signature preview reports invalid destinations and numbering limits independently", DistributionSignaturePreviewErrors);
@@ -105,6 +127,7 @@ internal static class SmokeTests
         Check("manual choices still require current case history and unchanged target office mappings", ManualAssignmentSnapshotValidation);
         Check("manual choices survive XML and reopening only while the reviewed history still matches", ManualAssignmentRestore);
         Check("recalculation removes manual choices and restores automatic debtor-history rules", ManualAssignmentRecalculation);
+        RunBillingReportChecks();
         Check("SQL and EDMX retain matching required batch fields", delegate { SchemaMatches(repository); });
     }
 
@@ -520,10 +543,16 @@ internal static class SmokeTests
         cases.Add(new WienaDB.Models.sprawa { ident = 801, id_firmy = otherOwner.ident, id_rejon = owner.ident, firma = owner, czyus = 0 });
         cases.Add(new WienaDB.Models.sprawa { ident = 802, id_firmy = 9999, id_rejon = owner.ident, firma = owner, czyus = 0 });
         cases.Add(new WienaDB.Models.sprawa { ident = 803, id_firmy = owner.ident, czyus = 1 });
+        cases.Add(new WienaDB.Models.sprawa { ident = 804, id_firmy = owner.ident, id_symbol = 88, sygnatura = "STARY-1/2026", czyus = 0 });
+        cases.Add(new WienaDB.Models.sprawa { ident = 805, id_firmy = owner.ident, id_symbol = 89, sygnatura = "EZRM-2/2026", czyus = 0 });
         cases.Add(new WienaDB.Models.sprawa { ident = 999, id_firmy = owner.ident, czyus = 0 });
-        int[] requested = Enumerable.Range(701, 12).Concat(new[] { 801, 802, 803 }).ToArray();
+        int[] requested = Enumerable.Range(701, 12).Concat(new[] { 801, 802, 803, 804, 805 }).ToArray();
         object query = Call("QueryDistributionWienaCases", cases.AsQueryable(),
-            new[] { owner, otherOwner, region }.AsQueryable(), requested);
+            new[] { owner, otherOwner, region }.AsQueryable(), new[]
+            {
+                new WienaDB.Models.symbol { ident = 88, id_firmy = owner.ident, oznaczenie = " ezrm " },
+                new WienaDB.Models.symbol { ident = 89, id_firmy = owner.ident, oznaczenie = "POC" }
+            }.AsQueryable(), requested);
         return ((System.Collections.IEnumerable)query).Cast<object>().ToList();
     }
 
@@ -540,7 +569,8 @@ internal static class SmokeTests
         {
             WienaCaseId = DistributionProjection<int>(actual, "Id"),
             Signature = DistributionProjection<string>(actual, "Signature"),
-            Amount = 123.45m, StatusId = statusId, Eligible = true, ExclusionReason = "Previous reason"
+            Amount = 123.45m, StatusId = statusId, Eligible = true, ExclusionReason = "Previous reason",
+            ExcludedFromDistribution = DistributionProjection<bool>(actual, "ExcludedFromDistribution")
         };
         Call("SetDistributionEligibility", item, DistributionProjection<int?>(actual, "Firma"),
             DistributionProjection<int>(actual, "Deleted"), 1);
@@ -550,7 +580,7 @@ internal static class SmokeTests
     private static void DistributionUsesOwningCompany()
     {
         List<object> actual = DistributionCompanyFixture();
-        Equal(15, actual.Count, "A missing owner removed a requested case, or an out-of-batch case leaked into the query.");
+        Equal(17, actual.Count, "A missing owner or symbol removed a requested case, or an out-of-batch case leaked into the query.");
         Assert(actual.All(row => DistributionProjection<int>(row, "Id") != 999), "Query ignored the batch's case identifiers.");
         List<BillingDistributionCase> waiting = actual.Where(row => DistributionProjection<int>(row, "Id") < 800)
             .Select(row => EligibilityForProjection(row, 85)).ToList();
@@ -578,11 +608,19 @@ internal static class SmokeTests
                 "A wrong/missing owner or deleted case remained eligible despite its current state.");
         }
         object active = actual.Single(row => DistributionProjection<int>(row, "Id") == 701);
+        BillingDistributionCase ezrm = EligibilityForProjection(actual.Single(row => DistributionProjection<int>(row, "Id") == 804), 85);
+        Assert(ezrm.ExcludedFromDistribution && !ezrm.Eligible, "The current EZRM dictionary symbol did not exclude a case.");
+        BillingDistributionCase prefixOnly = EligibilityForProjection(actual.Single(row => DistributionProjection<int>(row, "Id") == 805), 99);
+        Assert(!prefixOnly.ExcludedFromDistribution && prefixOnly.Eligible, "A signature prefix replaced the actual symbol lookup.");
         foreach (int? status in new int?[] { null, 99, 86 })
         {
             BillingDistributionCase item = EligibilityForProjection(active, status);
+            Assert(item.Eligible && String.IsNullOrWhiteSpace(item.ExclusionReason),
+                "Missing or non-waiting status incorrectly excluded a case.");
+            item.ExcludedFromDistribution = true;
+            Call("SetDistributionEligibility", item, (int?)1, 0, 1);
             Assert(!item.Eligible && !String.IsNullOrWhiteSpace(item.ExclusionReason),
-                "Missing or non-waiting status remained eligible.");
+                "An EZRM case remained eligible after explicit exclusion.");
         }
         BillingDistributionCase negative = EligibilityForProjection(active, 85);
         negative.Amount = -0.01m;
@@ -591,6 +629,100 @@ internal static class SmokeTests
         negative.Amount = 0m;
         Call("SetDistributionEligibility", negative, (int?)1, 0, 1);
         Assert(negative.Eligible && String.IsNullOrEmpty(negative.ExclusionReason), "A zero-value waiting case remained excluded after correction.");
+    }
+
+    private static void DistributionQuerySqlTranslation()
+    {
+        using (var connection = OfflineWienaConnection())
+        using (var context = new System.Data.Objects.ObjectContext(connection))
+        {
+            context.DefaultContainerName = "wiena_centralEntities";
+            context.ContextOptions.LazyLoadingEnabled = false;
+            context.ContextOptions.ProxyCreationEnabled = false;
+            context.MetadataWorkspace.LoadFromAssembly(typeof(WienaDB.Models.sprawa).Assembly);
+            var query = (System.Data.Objects.ObjectQuery)Call("QueryDistributionWienaCases",
+                context.CreateObjectSet<WienaDB.Models.sprawa>("sprawa"),
+                context.CreateObjectSet<WienaDB.Models.firma>("firma"),
+                context.CreateObjectSet<WienaDB.Models.symbol>("symbol"), new[] { 701, 702 });
+            string sql = query.ToTraceString();
+            Assert(sql.Contains("[symbol]") && sql.Contains("[id_symbol]") && sql.Contains("[oznaczenie]") &&
+                sql.Contains("[id_firmy]") && sql.Contains("EZRM"), "Current symbol and owner did not translate to SQL.");
+            Equal(System.Data.ConnectionState.Closed, connection.State, "Distribution query opened an entity connection.");
+            Equal(System.Data.ConnectionState.Closed, connection.StoreConnection.State, "Distribution query opened the provider connection.");
+        }
+    }
+
+    private static void BillingMetadataIsolation()
+    {
+        Assembly web = serviceType.Assembly;
+        Assembly timer = Assembly.LoadFrom(Path.Combine(Path.GetDirectoryName(web.Location), "ZadanieTimerMain.dll"));
+        Type schemaAttribute = typeof(System.Data.Objects.DataClasses.EdmSchemaAttribute);
+        Assert(web.IsDefined(schemaAttribute, false) && timer.IsDefined(schemaAttribute, false),
+            "The regression fixture no longer includes the application's attributed EF assemblies.");
+
+        // Reproduce ExecuteStoreQuery<T>'s metadata-loading step without executing SQL.
+        // Use a separate context because the failing load must not be reused.
+        using (var connection = OfflineWienaConnection())
+        using (var context = new System.Data.Objects.ObjectContext(connection))
+        {
+            context.MetadataWorkspace.LoadFromAssembly(typeof(WienaDB.Models.sprawa).Assembly);
+            MethodInfo load = typeof(System.Data.Metadata.Edm.MetadataWorkspace).GetMethod("ImplicitLoadAssemblyForType",
+                BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert(load != null, "Missing .NET 4 metadata-loader regression hook.");
+            bool failed = false;
+            try { load.Invoke(context.MetadataWorkspace, new object[] { typeof(int), web }); }
+            catch (TargetInvocationException ex)
+            {
+                failed = ex.InnerException is System.Data.MetadataException &&
+                    ex.InnerException.Message.Contains("EdmSchemaAttribute");
+                if (!failed) throw;
+            }
+            Assert(failed, "The mixed-model regression no longer reproduces the original scalar-query failure.");
+            Equal(ConnectionState.Closed, connection.State, "Reproducing the metadata error opened an entity connection.");
+            Equal(ConnectionState.Closed, connection.StoreConnection.State, "Reproducing the metadata error opened a provider connection.");
+        }
+
+        using (var connection = OfflineWienaConnection())
+        using (var context = new System.Data.Objects.ObjectContext(connection))
+        {
+            context.MetadataWorkspace.LoadFromAssembly(typeof(WienaDB.Models.sprawa).Assembly);
+            Guid batchId = Guid.NewGuid(), proposalId = Guid.NewGuid();
+            string resultXml = "<BillingDistribution><ApprovedBy>Zażółć " + new string('ż', 12000) + "</ApprovedBy></BillingDistribution>";
+            // Values returned by SQL OUTPUT parameters must not be materialized as EF
+            // objects, even though the receipt DTO lives in the attributed Web assembly.
+            object receipt = Call("ReadDistributionApprovalReceipt", batchId, 1, 12, proposalId, resultXml);
+            Equal(batchId, DistributionProjection<Guid>(receipt, "BatchId"), "Receipt mapping changed the batch ID.");
+            Equal(12, DistributionProjection<int>(receipt, "Firma"), "Receipt mapping changed the owning firm.");
+            Equal(proposalId, DistributionProjection<Guid>(receipt, "ProposalId"), "Receipt mapping changed the proposal ID.");
+            Equal(resultXml, DistributionProjection<string>(receipt, "ResultXml"), "Receipt mapping truncated or altered the exact committed Unicode result.");
+            context.DefaultContainerName = "wiena_centralEntities";
+            string sql = ((System.Data.Objects.ObjectQuery)context.CreateObjectSet<WienaDB.Models.sprawa>("sprawa")
+                .Where(s => s.ident == 701)).ToTraceString();
+            Assert(sql.Contains("[sprawa]"), "Reading provider results damaged subsequent POCO Wiena queries.");
+            Equal(ConnectionState.Closed, connection.State, "Receipt mapping opened an entity connection.");
+            Equal(ConnectionState.Closed, connection.StoreConnection.State, "Receipt mapping opened a provider connection.");
+        }
+    }
+
+    private static void BillingReceiptOutputGuards()
+    {
+        Guid batchId = Guid.NewGuid(), proposalId = Guid.NewGuid();
+        Assert(Call("ReadDistributionApprovalReceipt", batchId, 0, DBNull.Value, DBNull.Value, DBNull.Value) == null,
+            "A missing receipt was treated as an existing approval.");
+        Assert(Call("ReadDistributionApprovalReceipt", batchId, 0, null, null, null) == null,
+            "A missing receipt required uninitialized result fields.");
+        foreach (object count in new object[] { null, DBNull.Value, -1, 2, 1L, "1" })
+            Reject(delegate { Call("ReadDistributionApprovalReceipt", batchId, count, 12, proposalId, "<result />"); },
+                "A missing, ambiguous or mistyped row count was accepted as a durable receipt.");
+        foreach (object firma in new object[] { null, DBNull.Value, "12", 12L })
+            Reject(delegate { Call("ReadDistributionApprovalReceipt", batchId, 1, firma, proposalId, "<result />"); },
+                "A malformed receipt company was accepted.");
+        foreach (object proposal in new object[] { null, DBNull.Value, proposalId.ToString() })
+            Reject(delegate { Call("ReadDistributionApprovalReceipt", batchId, 1, 12, proposal, "<result />"); },
+                "A malformed proposal identifier was accepted.");
+        foreach (object xml in new object[] { null, DBNull.Value, String.Empty, "  ", 1 })
+            Reject(delegate { Call("ReadDistributionApprovalReceipt", batchId, 1, 12, proposalId, xml); },
+                "An existing but incomplete receipt could be mistaken for a valid retry result.");
     }
 
     private static void HistoryIdentifierNormalization()
@@ -756,6 +888,9 @@ internal static class SmokeTests
     {
         DateTime now = new DateTime(2026, 11, 8, 12, 0, 0);
         BillingDistribution data = HistoryDistribution(701, 702, 703, 704);
+        // A configured participant remains historical authority even when the user
+        // deselects it for this batch; only an office absent from this list is free.
+        data.Offices[1].Selected = false;
         object current = HistoryQuery(
             new[] { HistoryCase(701, " ew-a ", null, now), HistoryCase(702, "NEW-B", null, now), HistoryCase(703, "NEW-C", null, now), HistoryCase(704, "EW-TIE", null, now) },
             new[] { new WienaDB.Models.spr_dluz { id_sprawy = 702, id_dluz = 12 }, new WienaDB.Models.spr_dluz { id_sprawy = 703, id_dluz = 13 } },
@@ -773,15 +908,31 @@ internal static class SmokeTests
             new[] { new WienaDB.Models.spr_dluz { id_sprawy = 20, id_dluz = 22 }, new WienaDB.Models.spr_dluz { id_sprawy = 30, id_dluz = 23 } },
             new[] { new WienaDB.Models.skazani { id = 22, pesel = "01234567890" }, new WienaDB.Models.skazani { id = 23, nip = "0123456789" } });
         ApplyHistory(data, current, history);
-        Equal((int?)20, data.Cases[0].FixedUnitId, "Customer-number match did not choose the newest case, including the identity tie-break.");
+        Equal((int?)20, data.Cases[0].FixedUnitId, "Customer-number match lost the newest configured office merely because it was deselected for this batch.");
         Equal((int?)12, data.Cases[0].PreviousWienaCaseId, "Wrong previous case was selected for the customer number.");
         Equal("H-12/2026", data.Cases[0].PreviousSignature, "The UI would not receive the latest previous signature.");
         Equal((int?)10, data.Cases[1].FixedUnitId, "PESEL match failed when customer numbers differed.");
         Equal((int?)20, data.Cases[2].FixedUnitId, "Normalized NIP match failed when customer numbers differed.");
+        Assert(data.Cases[0].HistoryMatchTypes.SequenceEqual(new[] { "nr ewidencyjny" }) &&
+            data.Cases[1].HistoryMatchTypes.SequenceEqual(new[] { "PESEL" }) &&
+            data.Cases[2].HistoryMatchTypes.SequenceEqual(new[] { "NIP" }),
+            "The report did not receive the actual identifier types of the latest historical case.");
         Equal((int?)40, data.Cases[3].PreviousWienaCaseId, "A lower identity with the same creation time was not considered earlier.");
         Assert(data.Cases.All(c => !c.AssignedUnitId.HasValue && !String.IsNullOrWhiteSpace(c.AssignmentReason)),
             "Reading history allocated before the user requested a proposal or lost the match reason.");
         Equal(406m, data.Cases.Sum(c => c.Amount), "History matching changed case values.");
+
+        // The same office may have a different display label in LexEna. The historical
+        // column must use Wiena's name by its ID, without changing assignment authority.
+        Call("ApplyDistributionHistory", data, current, history,
+            new Dictionary<int, string> { { 9010, "  Wiena kancelaria A  " }, { 9020, "Wiena kancelaria B" } });
+        Equal("Wiena kancelaria B", data.Cases[0].PreviousOfficeName, "The previous office name came from LexEna instead of Wiena.");
+        Equal("Wiena kancelaria A", data.Cases[1].PreviousOfficeName, "The previous office ID did not resolve its Wiena name.");
+        Call("ApplyDistributionHistory", data, current, history,
+            new Dictionary<int, string> { { 9010, "  " } });
+        Equal("Kancelaria Wiena ID 9020", data.Cases[0].PreviousOfficeName, "A missing Wiena name was replaced with a LexEna label.");
+        Equal("Kancelaria Wiena ID 9010", data.Cases[1].PreviousOfficeName, "A blank Wiena name was replaced with a LexEna label.");
+        Equal((int?)20, data.Cases[0].FixedUnitId, "A missing display name removed the configured historical assignment.");
     }
 
     private static void HistoryFalseMatchesAreIgnored()
@@ -811,9 +962,12 @@ internal static class SmokeTests
     {
         DateTime now = new DateTime(2026, 11, 8, 12, 0, 0);
         BillingDistribution data = HistoryDistribution(701, 702, 703);
+        foreach (var item in data.Cases) item.HistoryMatchTypes = new[] { "PESEL" };
         data.Cases[2].Eligible = false;
         object current = HistoryQuery(HistoryCase(701, "", null, now));
         ApplyHistory(data, current, HistoryQuery());
+        Assert(data.Cases.All(c => c.HistoryMatchTypes == null || c.HistoryMatchTypes.Length == 0),
+            "Stale history match types survived a missing match, unavailable data or exclusion.");
         Assert(data.Cases[0].Eligible && !data.Cases[0].FixedUnitId.HasValue && String.IsNullOrWhiteSpace(data.Cases[0].AssignmentBlockReason),
             "An existing case without identifiers was confused with unavailable case data.");
         Assert(data.Cases[1].Eligible && !String.IsNullOrWhiteSpace(data.Cases[1].AssignmentBlockReason),
@@ -840,13 +994,305 @@ internal static class SmokeTests
             new[] { new WienaDB.Models.skazani { id = 3, pesel = "01234567890" }, new WienaDB.Models.skazani { id = 4, nip = "0123456789" } });
         ApplyHistory(data, current, history);
         BillingDistributionCase item = data.Cases.Single();
-        Assert(item.Eligible && !item.FixedUnitId.HasValue && !String.IsNullOrWhiteSpace(item.AssignmentBlockReason),
-            "Unavailable latest office silently turned the case into a free or excluded case.");
+        Assert(item.Eligible && !item.FixedUnitId.HasValue && String.IsNullOrWhiteSpace(item.AssignmentBlockReason),
+            "A nonparticipating latest office blocked the case or fell back to the older participating office.");
         Equal((int?)20, item.PreviousWienaCaseId, "Multiple debtor links did not choose the latest matching case.");
         Equal((int?)9999, item.PreviousWienaFirmaId, "Unmapped historical office ID was lost.");
-        Equal("H-20/2026", item.PreviousSignature, "Blocked match lost its reviewable previous signature.");
-        Assert(!String.IsNullOrWhiteSpace(item.PreviousOfficeName), "Blocked office has no display name.");
+        Equal("H-20/2026", item.PreviousSignature, "Free allocation lost the reviewable previous signature.");
+        Equal("Kancelaria poza konfiguracją", item.PreviousOfficeName, "Nonparticipating office lost its display name.");
+        Assert(!String.IsNullOrWhiteSpace(item.AssignmentReason), "The free case lost its history explanation.");
         Assert(!item.AssignedUnitId.HasValue, "Reading an unavailable assignment created a proposal.");
+    }
+
+    private static void HistoryNonparticipatingOfficeWorkflow()
+    {
+        DateTime now = new DateTime(2026, 11, 16, 12, 0, 0);
+        BillingDistribution data = HistoryDistribution(701, 702, 703, 704);
+        data.ApprovalState = "Planning";
+        data.BranchId = 100;
+        data.NumberingYear = 2026;
+        data.Offices[0].SymbolSprawWiena = "KA";
+        data.Offices[1].SymbolSprawWiena = "KB";
+        foreach (BillingDistributionCase item in data.Cases)
+            item.Signature = "POC-" + item.WienaCaseId + "/2026";
+        data.Cases[3].Eligible = false;
+        data.Cases[3].ExcludedFromDistribution = true;
+        data.Cases[3].StatusId = 99;
+        data.Cases[3].ExclusionReason = "Wykluczono z podziału (EZRM).";
+        object current = HistoryQuery(
+            new[] { HistoryCase(701, " ew-a ", null, now), HistoryCase(702, "NEW-B", null, now),
+                HistoryCase(703, "NEW-C", null, now), HistoryCase(704, "EW-A", null, now) },
+            new[] { new WienaDB.Models.spr_dluz { id_sprawy = 702, id_dluz = 12 }, new WienaDB.Models.spr_dluz { id_sprawy = 703, id_dluz = 13 } },
+            new[] { new WienaDB.Models.skazani { id = 12, pesel = "01234567890" }, new WienaDB.Models.skazani { id = 13, nip = "012-345-67-89" } });
+        object history = HistoryQuery(
+            new[] { HistoryCase(10, "EW-A", 9010, now.AddDays(-2)), HistoryCase(20, "EW-A", 9999, now.AddDays(-1)),
+                HistoryCase(30, "OLD-B", 9999, now.AddDays(-1)), HistoryCase(40, "OLD-C", 9999, now.AddDays(-1)) },
+            new[] { new WienaDB.Models.spr_dluz { id_sprawy = 30, id_dluz = 22 }, new WienaDB.Models.spr_dluz { id_sprawy = 40, id_dluz = 23 } },
+            new[] { new WienaDB.Models.skazani { id = 22, pesel = "01234567890" }, new WienaDB.Models.skazani { id = 23, nip = "0123456789" } });
+        ApplyHistory(data, current, history);
+        Assert(data.Cases.Take(3).All(c => !c.FixedUnitId.HasValue && !c.AssignedUnitId.HasValue &&
+            c.PreviousWienaFirmaId == 9999 && String.IsNullOrWhiteSpace(c.AssignmentBlockReason)),
+            "Customer number, PESEL or NIP history blocked a free case or assigned it before calculation.");
+        Assert(data.Cases.Take(3).Select(c => c.PreviousWienaCaseId).SequenceEqual(new int?[] { 20, 30, 40 }),
+            "Free cases lost the newest matching history or fell back to an older participating office.");
+        BillingDistribution fresh = CopyDistribution(data);
+        BillingDistributionAllocator.Allocate(data);
+        data.HasSavedProposal = true;
+        data.ProposalId = Guid.NewGuid();
+        data.CalculatedAt = now;
+        Assert(data.Offices.Select(o => o.CaseCount).OrderBy(n => n).SequenceEqual(new[] { 1, 2 }),
+            "Free historical cases were omitted from the equal count distribution.");
+        Equal(303m, data.Offices.Sum(o => o.TotalAmount), "Free historical case amounts were omitted from the balance.");
+        Assert(!data.Cases[3].AssignedUnitId.HasValue, "An EZRM case entered the proposal through its history.");
+        Call("ValidateDistributionApprovalProposal", data, fresh);
+
+        ApplyHistory(fresh, current, history);
+        Call("RestoreBillingDistribution", fresh, SerializeDistribution(data));
+        BillingDistributionAllocator.RefreshTotals(fresh);
+        Assert(fresh.Cases.Select(c => c.AssignedUnitId).SequenceEqual(data.Cases.Select(c => c.AssignedUnitId)),
+            "Reopening cleared valid assignments solely because the debtor had a nonparticipating prior office.");
+        Equal(3, fresh.Offices.Sum(o => o.CaseCount), "Reopening dropped free historical cases from the count.");
+        Equal(303m, fresh.Offices.Sum(o => o.TotalAmount), "Reopening dropped free historical amounts from the balance.");
+        int target = fresh.Offices.Single(o => o.UnitId != fresh.Cases[0].AssignedUnitId).UnitId;
+        int?[] untouched = fresh.Cases.Skip(1).Select(c => c.AssignedUnitId).ToArray();
+        ChangeManualOffice(fresh, 701, target);
+        Equal((int?)target, fresh.Cases[0].AssignedUnitId, "A nonparticipating prior office blocked a manual change.");
+        Assert(fresh.Cases[0].ManualAssignment && !fresh.Cases[0].IsFixedAssignment,
+            "A manual free case acquired a historical lock.");
+        Assert(untouched.SequenceEqual(fresh.Cases.Skip(1).Select(c => c.AssignedUnitId)),
+            "Manual change redistributed unrelated cases.");
+        Equal(3, fresh.Offices.Sum(o => o.CaseCount), "Manual change lost a case from the balance.");
+        Equal(303m, fresh.Offices.Sum(o => o.TotalAmount), "Manual change lost an amount from the balance.");
+        Equal((int?)20, fresh.Cases[0].PreviousWienaCaseId, "Manual change erased the latest previous case.");
+        Equal((int?)9999, fresh.Cases[0].PreviousWienaFirmaId, "Manual change erased the nonparticipating office.");
+        Equal("H-20/2026", fresh.Cases[0].PreviousSignature, "Manual change erased the previous signature.");
+        Equal("Kancelaria poza konfiguracją", fresh.Cases[0].PreviousOfficeName, "Manual change erased the previous office name.");
+        Call("ValidateDistributionApprovalProposal", fresh, data);
+
+        BillingDistribution changedExclusion = CopyDistribution(data);
+        changedExclusion.Cases[0].Eligible = false;
+        changedExclusion.Cases[0].ExcludedFromDistribution = true;
+        Reject(delegate { Call("ValidateDistributionApprovalProposal", fresh, changedExclusion); },
+            "Free historical allocation bypassed the current EZRM exclusion.");
+        BillingDistribution changedHistory = CopyDistribution(data);
+        changedHistory.Cases[0].FixedUnitId = 10;
+        changedHistory.Cases[0].PreviousWienaFirmaId = 9010;
+        Reject(delegate { Call("ValidateDistributionApprovalProposal", fresh, changedHistory); },
+            "A now-participating historical office bypassed proposal refresh.");
+    }
+
+    private static void HistoryRelatedIdentifiers()
+    {
+        DateTime now = new DateTime(2026, 11, 16, 12, 0, 0);
+        BillingDistribution data = HistoryDistribution(701, 702, 703);
+        data.Offices[0].RelatedWienaFirmaIds = new[] { 9710, 9720 };
+        data.Offices[1].RelatedWienaFirmaIds = new[] { 9730 };
+        object current = HistoryQuery(
+            new[] { HistoryCase(701, " ew-a ", null, now), HistoryCase(702, "NEW-B", null, now), HistoryCase(703, "NEW-C", null, now) },
+            new[] { new WienaDB.Models.spr_dluz { id_sprawy = 702, id_dluz = 12 }, new WienaDB.Models.spr_dluz { id_sprawy = 703, id_dluz = 13 } },
+            new[] { new WienaDB.Models.skazani { id = 12, pesel = "01234567890" }, new WienaDB.Models.skazani { id = 13, nip = "012-345-67-89" } });
+        object history = HistoryQuery(
+            new[] { HistoryCase(10, "EW-A", 9710, now.AddDays(-1)), HistoryCase(20, "OLD-B", 9720, now.AddDays(-1)), HistoryCase(30, "OLD-C", 9730, now.AddDays(-1)) },
+            new[] { new WienaDB.Models.spr_dluz { id_sprawy = 20, id_dluz = 22 }, new WienaDB.Models.spr_dluz { id_sprawy = 30, id_dluz = 23 } },
+            new[] { new WienaDB.Models.skazani { id = 22, pesel = "01234567890" }, new WienaDB.Models.skazani { id = 23, nip = "0123456789" } });
+        Call("ApplyDistributionHistory", data, current, history,
+            new Dictionary<int, string> { { 9710, "Wiena historyczna A" }, { 9720, "Wiena historyczna B" }, { 9730, "Wiena historyczna C" } });
+        Assert(data.Cases.Select(c => c.FixedUnitId).SequenceEqual(new int?[] { 10, 10, 20 }),
+            "One of customer number, PESEL or NIP failed to resolve a related office's parent.");
+        Assert(data.Cases.Select(c => c.PreviousWienaFirmaId).SequenceEqual(new int?[] { 9710, 9720, 9730 }),
+            "Parent assignment replaced the actual historical office ID.");
+        Equal("H-20/2026", data.Cases[1].PreviousSignature, "The related office's latest signature was lost.");
+        Equal("Wiena historyczna B", data.Cases[1].PreviousOfficeName, "The parent label replaced the historical Wiena name.");
+        Assert(data.Cases.All(c => !c.AssignedUnitId.HasValue && c.AssignmentReason.Contains("nadrzędnej")),
+            "Loading history allocated cases prematurely or did not explain the parent assignment.");
+        BillingDistribution roundTrip = CopyDistribution(data);
+        Assert(roundTrip.Offices[0].RelatedWienaFirmaIds.SequenceEqual(new[] { 9710, 9720 }), "Related mappings did not survive XML.");
+        BillingDistributionAllocator.Allocate(data);
+        Assert(data.Cases.Select(c => c.AssignedUnitId).SequenceEqual(new int?[] { 10, 10, 20 }), "Allocator changed the required parent.");
+        Equal(2, data.Offices[0].CaseCount, "Fixed related cases were not counted once for their parent.");
+        Equal(201m, data.Offices[0].TotalAmount, "Fixed related amounts were not included in the parent's balance.");
+        Equal(102m, data.Offices[1].TotalAmount, "Second parent's amount is incorrect.");
+        Equal(2, data.Offices.Length, "Related offices became extra allocation destinations.");
+    }
+
+    private static void HistoryRelatedLatestOffice()
+    {
+        DateTime now = new DateTime(2026, 11, 16, 12, 0, 0);
+        BillingDistribution data = HistoryDistribution(701);
+        data.Offices[0].RelatedWienaFirmaIds = new[] { 9710, 9720 };
+        data.Offices[1].RelatedWienaFirmaIds = new[] { 9730 };
+        object current = HistoryQuery(HistoryCase(701, "EW-A", null, now));
+        object history = HistoryQuery(HistoryCase(10, "EW-A", 9010, now.AddDays(-3)),
+            HistoryCase(20, "EW-A", 9710, now.AddDays(-2)), HistoryCase(30, "EW-A", 9730, now.AddDays(-1)));
+        ApplyHistory(data, current, history);
+        Equal((int?)20, data.Cases[0].FixedUnitId, "A direct or older related case overrode the latest related office.");
+        Equal((int?)30, data.Cases[0].PreviousWienaCaseId, "Latest history across parent groups was not retained.");
+        data.Offices = data.Offices.Take(1).ToArray();
+        ApplyHistory(data, current, history);
+        Assert(!data.Cases[0].FixedUnitId.HasValue && String.IsNullOrEmpty(data.Cases[0].AssignmentBlockReason),
+            "A nonparticipating parent blocked a free case or caused a fallback to older history.");
+        Equal((int?)9730, data.Cases[0].PreviousWienaFirmaId, "A free case lost its latest related historical office.");
+        history = HistoryQuery(HistoryCase(10, "EW-A", 9710, now.AddDays(-2)), HistoryCase(20, "EW-A", 9020, now.AddDays(-1)));
+        data = HistoryDistribution(701);
+        data.Offices[0].RelatedWienaFirmaIds = new[] { 9710 };
+        ApplyHistory(data, current, history);
+        Equal((int?)20, data.Cases[0].FixedUnitId, "An older related office overrode the latest direct office.");
+    }
+
+    private static void HistoryRelatedProposalWorkflow()
+    {
+        DateTime now = new DateTime(2026, 11, 16, 12, 0, 0);
+        BillingDistribution data = ApprovalFixture();
+        data.Offices[0].RelatedWienaFirmaIds = new[] { 9710 };
+        object current = HistoryQuery(HistoryCase(701, "EW-A", null, now), HistoryCase(702, "NEW", null, now));
+        object history = HistoryQuery(HistoryCase(600, "EW-A", 9710, now.AddDays(-1)));
+        ApplyHistory(data, current, history);
+        BillingDistributionAllocator.Allocate(data);
+        data.HasSavedProposal = true;
+        BillingDistribution fresh = CopyDistribution(data);
+        Call("ValidateDistributionApprovalProposal", data, fresh);
+        ChangeManualOffice(data, 701, 20);
+        Call("ValidateDistributionApprovalProposal", data, fresh);
+        Equal((int?)10, data.Cases[0].FixedUnitId, "Manual reassignment erased the related parent.");
+        Equal((int?)20, data.Cases[0].AssignedUnitId, "Related parent prevented an explicit manual override.");
+        Call("RestoreBillingDistribution", fresh, SerializeDistribution(data));
+        Assert(fresh.Cases[0].ManualAssignment && fresh.Cases[0].AssignedUnitId == 20, "Reopening lost the reviewed manual exception.");
+
+        // Configuration is read anew: XML supplied by the saved proposal cannot
+        // reintroduce an old relationship or authorize approval after reparenting.
+        BillingDistribution changed = CopyDistribution(fresh);
+        changed.Offices[0].RelatedWienaFirmaIds = new int[0];
+        changed.Offices[1].RelatedWienaFirmaIds = new[] { 9710 };
+        ApplyHistory(changed, current, history);
+        Reject(delegate { Call("ValidateDistributionApprovalProposal", data, changed); }, "Changing the related parent did not invalidate the saved proposal.");
+        // Match a fresh load from Wiena, where assignments/manual audit originate
+        // only from RestoreBillingDistribution rather than from the test copy.
+        foreach (var item in changed.Cases)
+        {
+            item.AssignedUnitId = null;
+            item.AssignedOfficeName = null;
+            item.ManualAssignment = false;
+            item.ManualAssignedAt = null;
+            item.ManualAssignedBy = null;
+        }
+        Call("InitializeDistributionSettings", changed);
+        Call("RestoreBillingDistribution", changed, SerializeDistribution(data));
+        Assert(!changed.Cases[0].ManualAssignment, "A stale manual review survived a changed parent.");
+        Equal((int?)20, changed.Cases[0].FixedUnitId, "Saved XML overrode the fresh related parent.");
+        Assert(changed.Offices[0].RelatedWienaFirmaIds.Length == 0 && changed.Offices[1].RelatedWienaFirmaIds.SequenceEqual(new[] { 9710 }),
+            "Saved proposal restored stale related-office configuration.");
+        BillingDistributionAllocator.Allocate(changed);
+        Equal((int?)20, changed.Cases[0].AssignedUnitId, "Recalculation did not honor the newly configured parent.");
+    }
+
+    private static void HistoryRelatedMappingGuards()
+    {
+        DateTime now = new DateTime(2026, 11, 16, 12, 0, 0);
+        BillingDistribution data = HistoryDistribution(701, 702);
+        object current = HistoryQuery(HistoryCase(701, "EW-A", null, now), HistoryCase(702, "EW-B", null, now));
+        object history = HistoryQuery(HistoryCase(10, "EW-A", 9020, now.AddDays(-1)), HistoryCase(20, "EW-B", 9999, now.AddDays(-1)));
+        data.Offices[0].RelatedWienaFirmaIds = new[] { 9020 };
+        data.Offices[1].RelatedWienaFirmaIds = new[] { 9999 };
+        ApplyHistory(data, current, history);
+        Equal((int?)10, data.Cases[0].FixedUnitId, "Explicit related parent did not take precedence over the historical office's direct mapping.");
+        Equal((int?)20, data.Cases[1].FixedUnitId, "Relationship resolution recursed beyond the explicit parent.");
+        data.Offices[0].RelatedWienaFirmaIds = new[] { 9999 };
+        Reject(delegate { ApplyHistory(data, current, history); }, "One related office was accepted under two parents.");
+        data.Offices[0].RelatedWienaFirmaIds = new[] { 9010 };
+        Reject(delegate { ApplyHistory(data, current, history); }, "A self-related office was accepted.");
+    }
+
+    private static int[] ValidateRelatedOffices(JednostkaWindykacji unit, int expected,
+        int[] original, int[] desired, JednostkaWindykacjiPowiazana[] links, int[] active)
+    {
+        return (int[])Call("ValidateBillingRelatedOfficeSelection", unit, expected, original, desired, links, active);
+    }
+
+    private static void RejectRelatedOffices(Action action, string reason)
+    {
+        try { action(); }
+        catch (Exception ex)
+        {
+            if (ex.GetType().FullName == "System.ComponentModel.DataAnnotations.ValidationException") return;
+            throw;
+        }
+        throw new Exception(reason);
+    }
+
+    private static void RelatedOfficeConfigurationChanges()
+    {
+        var unit = new JednostkaWindykacji { Id = 10, TypJednostki = 1, WienaFirmaId = 9010 };
+        var links = new[] { new JednostkaWindykacjiPowiazana { JednostkaWindykacjiId = 10, WienaFirmaId = 9710 } };
+        int[] active = { 9010, 9720, 9730 };
+        Assert(ValidateRelatedOffices(unit, 9010, new[] { 9710 }, new[] { 9730, 9710, 9720 }, links, active)
+            .SequenceEqual(new[] { 9710, 9720, 9730 }), "Valid additions lost a retained inactive link or were not normalized.");
+        Assert(ValidateRelatedOffices(unit, 9010, new[] { 9710 }, new int[0], links, active).Length == 0,
+            "An inactive office could not be removed.");
+        Assert(ValidateRelatedOffices(unit, 9010, new[] { 9710 }, new[] { 9710 }, links, active).SequenceEqual(new[] { 9710 }),
+            "Saving an unchanged inactive link failed.");
+        Equal(9710, links[0].WienaFirmaId, "Validation mutated persisted configuration.");
+    }
+
+    private static void RelatedOfficeConfigurationGuards()
+    {
+        var unit = new JednostkaWindykacji { Id = 10, TypJednostki = 1, WienaFirmaId = 9010 };
+        var links = new[]
+        {
+            new JednostkaWindykacjiPowiazana { JednostkaWindykacjiId = 10, WienaFirmaId = 9710 },
+            new JednostkaWindykacjiPowiazana { JednostkaWindykacjiId = 20, WienaFirmaId = 9720 }
+        };
+        int[] active = { 9010, 9710, 9720, 9730 };
+        int[] original = { 9710 };
+        foreach (int[] invalid in new[] { new[] { 9010 }, new[] { 9720 }, new[] { 9730, 9730 }, new[] { 0 }, new[] { -1 }, new[] { 9999 }, null })
+        {
+            int[] desired = invalid;
+            RejectRelatedOffices(delegate { ValidateRelatedOffices(unit, 9010, original, desired, links, active); },
+                "Invalid IDs, self-link or an office owned by another parent was accepted.");
+        }
+        foreach (int[] stale in new[] { new int[0], new[] { 9710, 9710 }, new[] { 9730 }, null })
+        {
+            int[] before = stale;
+            RejectRelatedOffices(delegate { ValidateRelatedOffices(unit, 9010, before, new[] { 9730 }, links, active); },
+                "A stale or malformed original list overwrote current configuration.");
+        }
+        RejectRelatedOffices(delegate { ValidateRelatedOffices(unit, 9020, original, new[] { 9730 }, links, active); },
+            "A stale primary office was accepted.");
+        foreach (var invalid in new[]
+        {
+            new JednostkaWindykacji { Id = 0, TypJednostki = 1, WienaFirmaId = 9010 },
+            new JednostkaWindykacji { Id = 10, TypJednostki = 0, WienaFirmaId = 9010 },
+            new JednostkaWindykacji { Id = 10, TypJednostki = 1, WienaFirmaId = null },
+            new JednostkaWindykacji { Id = 10, TypJednostki = 1, WienaFirmaId = 0 }, null
+        })
+        {
+            var parent = invalid;
+            RejectRelatedOffices(delegate { ValidateRelatedOffices(parent, 9010, original, new[] { 9730 }, links, active); },
+                "Unsaved or invalid parent configuration was accepted.");
+        }
+    }
+
+    private static void RelatedOfficeQuerySqlTranslation()
+    {
+        Assembly web = serviceType.Assembly;
+        var builder = new System.Data.EntityClient.EntityConnectionStringBuilder
+        {
+            Metadata = String.Join("|", web.GetManifestResourceNames().Where(n =>
+                n.EndsWith(".csdl") || n.EndsWith(".ssdl") || n.EndsWith(".msl"))
+                .Where(n => n.Contains("LexEnaMeritumModel"))
+                .Select(n => "res://" + web.FullName + "/" + n)),
+            Provider = "System.Data.SqlClient",
+            ProviderConnectionString = "Data Source=unused;Initial Catalog=unused;Integrated Security=True"
+        };
+        using (var context = new LexEnaMeritumEntities(builder.ToString()))
+        {
+            int[] unitIds = { 10, 20 };
+            var query = (System.Data.Objects.ObjectQuery)context.JednostkaWindykacjiPowiazana
+                .Where(r => unitIds.Contains(r.JednostkaWindykacjiId));
+            string sql = query.ToTraceString();
+            Assert(sql.Contains("[JednostkaWindykacjiPowiazana]") && sql.Contains("[WienaFirmaId]") && sql.Contains("[JednostkaWindykacjiId]"),
+                "Related-office entity, storage and property mappings did not translate together.");
+            Equal(ConnectionState.Closed, context.Connection.State, "Related query opened a connection.");
+        }
     }
 
     private static void DistributionCaseGrouping()
@@ -939,9 +1385,10 @@ internal static class SmokeTests
         current.Offices[0].Name = "Aktualna nazwa kancelarii";
         current.Offices[1].WienaFirmaId = 202;
         current.Cases[1].Eligible = false;
+        current.Cases[1].ExcludedFromDistribution = true;
         current.Cases[1].StatusId = 99;
         current.Cases[1].StatusName = "Umorzona";
-        current.Cases[1].ExclusionReason = "Aktualny status Wieny jest inny niż 85.";
+        current.Cases[1].ExclusionReason = "Wykluczono z podziału (EZRM).";
         current.Cases[5].Amount = 1234.56m;
         current.Cases[5].Signature = "AKT-6/2026";
         current.Cases[5].DebtorName = "Aktualny dłużnik";
@@ -953,7 +1400,7 @@ internal static class SmokeTests
         Equal((int?)10, current.Cases[0].AssignedUnitId, "Valid assignment was lost.");
         Equal((int?)10, current.Cases[5].AssignedUnitId, "Second valid assignment was lost.");
         Assert(current.Cases.Skip(1).Take(4).All(c => !c.AssignedUnitId.HasValue),
-            "Changed status, changed mapping, unselected or removed office retained an assignment.");
+            "Excluded case, changed mapping, unselected or removed office retained an assignment.");
         Assert(current.Offices.Where(o => o.UnitId != 10).All(o => !o.Selected),
             "An unselected, remapped or newly added office inherited selection.");
         Equal("Aktualna nazwa kancelarii", current.Cases[0].AssignedOfficeName, "Stale office name was restored.");
@@ -961,6 +1408,7 @@ internal static class SmokeTests
         Equal("AKT-6/2026", current.Cases[5].Signature, "Saved XML overrode the current signature.");
         Equal("Aktualny dłużnik", current.Cases[5].DebtorName, "Saved XML overrode the current debtor.");
         Equal((int?)99, current.Cases[1].StatusId, "Saved XML overrode the current Wiena status.");
+        Assert(current.Cases[1].ExcludedFromDistribution, "Saved XML overrode the current EZRM exclusion.");
         Equal(2, current.Offices[0].CaseCount, "Dropped assignments still contributed to totals.");
         Equal(1244.56m, current.Offices[0].TotalAmount, "Restored totals used stale or ineligible amounts.");
     }
@@ -1151,7 +1599,7 @@ internal static class SmokeTests
                 new BillingDistributionCase { WienaCaseId = 702, BatchRowNumber = 2, Signature = "POC-2/2026",
                     Amount = 80.75m, Eligible = true, StatusId = 85, AssignedUnitId = 20, AssignedOfficeName = "Kancelaria B" },
                 new BillingDistributionCase { WienaCaseId = 703, BatchRowNumber = 3, Signature = "POC-3/2026",
-                    Amount = 50m, Eligible = false, StatusId = 99, ExclusionReason = "Status inny niż 85." }
+                    Amount = 50m, Eligible = false, ExcludedFromDistribution = true, StatusId = 99, ExclusionReason = "Wykluczono z podziału (EZRM)." }
             }
         };
     }
@@ -1220,6 +1668,7 @@ internal static class SmokeTests
         Reject(delegate { Call("ResolveDistributionSymbol", symbols, 7, "ABCDEFGHIJK"); }, "A designation longer than Wiena's ten-character column was accepted.");
         var ambiguous = symbols.Concat(new[] { new WienaDB.Models.symbol { ident = 104, id_firmy = 7, oznaczenie = "ka" } }).ToArray();
         Reject(delegate { Call("ResolveDistributionSymbol", ambiguous, 7, "KA"); }, "Ambiguous branch designation silently selected one symbol.");
+        Reject(delegate { Call("ValidateDistributionOfficeSymbol", " ezrm "); }, "The exclusion symbol was accepted for an office assignment.");
     }
 
     private static void DistributionSymbolChoiceScope()
@@ -1274,12 +1723,13 @@ internal static class SmokeTests
             new WienaDB.Models.symbol { ident = 105, id_firmy = 9, oznaczenie = "Z" },
             new WienaDB.Models.symbol { ident = 106, id_firmy = 7, oznaczenie = null },
             new WienaDB.Models.symbol { ident = 107, id_firmy = 7, oznaczenie = "   " },
-            new WienaDB.Models.symbol { ident = 108, id_firmy = 7, oznaczenie = "ABCDEFGHIJK" }
+            new WienaDB.Models.symbol { ident = 108, id_firmy = 7, oznaczenie = "ABCDEFGHIJK" },
+            new WienaDB.Models.symbol { ident = 109, id_firmy = 7, oznaczenie = " ezrm " }
         };
         object query = Call("QueryDistributionSymbolChoices", symbols.AsQueryable(), branches.AsQueryable(), (int?)1);
         var choices = (BillingDistributionSymbol[])Call("BuildDistributionSymbolChoices", query);
         Assert(choices.Select(c => c.Symbol).SequenceEqual(new[] { "b", "KA", "Z" }),
-            "Equivalent symbols were not merged and sorted, or blank/overlong symbols became selectable.");
+            "Equivalent symbols were not merged and sorted, or blank/overlong/reserved symbols became selectable.");
         Equal("KA — Łódź, Żary", choices.Single(c => c.Symbol == "KA").DisplayName,
             "Merged choice repeated a branch or lost the branch names.");
         Equal("Z — Oddział 9", choices.Single(c => c.Symbol == "Z").DisplayName,
@@ -1326,7 +1776,7 @@ internal static class SmokeTests
         Equal((int?)10, current.Cases[0].AssignedUnitId, "Fixed allocation was changed during validation.");
         Equal((int?)20, current.Cases[1].AssignedUnitId, "Free allocation was recalculated during validation.");
         Assert(!current.Cases[2].AssignedUnitId.HasValue && !current.Cases[2].Eligible,
-            "A non-waiting case became assigned during approval validation.");
+            "An EZRM case became assigned during approval validation.");
 
         current.Cases[2].StatusId = 100; // Still excluded: it must not enter this decree.
         Call("ValidateDistributionApprovalProposal", saved, current);
@@ -1354,11 +1804,27 @@ internal static class SmokeTests
         Reject(delegate { Call("ValidateDistributionApprovalProposal", ApprovalFixture(), current); }, message);
     }
 
+    private static void DistributionStatusIndependentWorkflow()
+    {
+        foreach (int? status in new int?[] { null, 99, 86 })
+        {
+            BillingDistribution saved = ApprovalFixture();
+            BillingDistribution current = CopyDistribution(saved);
+            current.Cases[0].StatusId = status;
+            current.Cases[1].StatusId = status;
+            Call("ValidateDistributionApprovalProposal", saved, current);
+            Call("ValidateDistributionProposalSnapshot", saved, current, false);
+            ChangeManualOffice(current, 702, 10);
+            Equal((int?)10, current.Cases[1].AssignedUnitId, "A non-waiting or missing status blocked manual editing.");
+            Equal(201m, current.Offices.Sum(o => o.TotalAmount), "Status filtering changed the distribution balance.");
+        }
+    }
+
     private static void DistributionApprovalChangedCases()
     {
-        RejectChangedApprovalCase(d => { d.Cases[0].Eligible = false; d.Cases[0].StatusId = 99; }, "A case that left status 85 remained in the decree.");
-        RejectChangedApprovalCase(d => d.Cases[0].StatusId = 99, "A stale eligibility flag bypassed the current status check.");
-        RejectChangedApprovalCase(d => { d.Cases[2].Eligible = true; d.Cases[2].StatusId = 85; }, "A newly eligible case was silently added to the saved decree.");
+        RejectChangedApprovalCase(d => { d.Cases[0].Eligible = false; d.Cases[0].ExcludedFromDistribution = true; }, "An excluded case remained in the decree.");
+        RejectChangedApprovalCase(d => d.Cases[0].ExcludedFromDistribution = true, "A stale eligibility flag bypassed the EZRM exclusion.");
+        RejectChangedApprovalCase(d => { d.Cases[2].Eligible = true; d.Cases[2].ExcludedFromDistribution = false; }, "A newly eligible case was silently added to the saved decree.");
         RejectChangedApprovalCase(d => d.Cases = d.Cases.Skip(1).ToArray(), "A missing approved case was ignored.");
         RejectChangedApprovalCase(d => d.Cases = d.Cases.Concat(new[] { d.Cases[0] }).ToArray(), "A duplicated current case was approved twice.");
         RejectChangedApprovalCase(d => d.Cases[1].Amount += 0.01m, "A changed case amount was accepted.");
@@ -1374,6 +1840,10 @@ internal static class SmokeTests
         RejectChangedApprovalCase(d => d.Offices[0].WienaFirmaId = 9999, "A changed office mapping was approved.");
         RejectChangedApprovalCase(d => d.Offices[0].SymbolSprawWiena = "KC", "A changed office symbol was approved without a new proposal.");
         RejectChangedApprovalCase(d => d.Offices[0].SymbolIssue = "Brak symbolu w oddziale.", "An unresolved symbol was approved.");
+        BillingDistribution reserved = ApprovalFixture();
+        reserved.Offices[0].SymbolSprawWiena = "EZRM";
+        Reject(delegate { Call("ValidateDistributionApprovalProposal", reserved, CopyDistribution(reserved)); },
+            "An unchanged office configuration used the reserved exclusion symbol for decree.");
         RejectChangedApprovalCase(d => d.Offices = d.Offices.Skip(1).ToArray(), "An unavailable assigned office was approved.");
         BillingDistribution saved = ApprovalFixture();
         saved.Cases[1].AssignedUnitId = null;
@@ -1486,6 +1956,9 @@ internal static class SmokeTests
         }
         Reject(delegate { Call("ValidateDistributionCaseForApproval", null, batch, expected.Cases[0]); },
             "A missing Wiena case was accepted for decree.");
+        expected.Cases[0].ExcludedFromDistribution = true;
+        Reject(delegate { Call("ValidateDistributionCaseForApproval", ApprovalSourceCase(), batch, expected.Cases[0]); },
+            "An explicitly excluded case was accepted by the final mutation guard.");
     }
 
     private static void DistributionNumberingScope()
@@ -1497,10 +1970,13 @@ internal static class SmokeTests
             new WienaDB.Models.sprawa { ident = 3, id_firmy = 8, id_symbol = 101, rok = 2026, poz = 900, czyus = 0 },
             new WienaDB.Models.sprawa { ident = 4, id_firmy = 7, id_symbol = 102, rok = 2026, poz = 901, czyus = 0 },
             new WienaDB.Models.sprawa { ident = 5, id_firmy = 7, id_symbol = 101, rok = 2025, poz = 902, czyus = 0 },
-            new WienaDB.Models.sprawa { ident = 6, id_firmy = 7, id_symbol = null, rok = 2026, poz = 903, czyus = 0 }
+            new WienaDB.Models.sprawa { ident = 6, id_firmy = 7, id_symbol = null, rok = 2026, poz = 903, czyus = 0 },
+            new WienaDB.Models.sprawa { ident = 7, id_firmy = 7, id_symbol = 101, rok = 2026, poz = 108, czyus = 0 },
+            new WienaDB.Models.sprawa { ident = 8, id_firmy = 7, id_symbol = 101, rok = 2026, poz = 7, czyus = 1 }
         };
+        var originalCases = cases.Select(PropertySnapshot).ToArray();
         var actual = (IQueryable<WienaDB.Models.sprawa>)Call("QueryDistributionNumberingCases", cases.AsQueryable(), 7, 101, 2026);
-        Assert(actual.Select(c => c.ident).OrderBy(id => id).SequenceEqual(new[] { 1, 2 }), "Numbering included another branch, symbol or year, or excluded a deleted case.");
+        Assert(actual.Select(c => c.ident).OrderBy(id => id).SequenceEqual(new[] { 1, 2, 7, 8 }), "Numbering included another branch, symbol or year, or excluded a deleted or duplicate case.");
         int lastNumber = actual.Select(c => (int?)c.poz).Max().GetValueOrDefault();
         Equal(108, lastNumber, "The highest deleted case number would be reused.");
         var emptyYear = (IQueryable<WienaDB.Models.sprawa>)Call("QueryDistributionNumberingCases", cases.AsQueryable(), 7, 101, 2027);
@@ -1509,6 +1985,14 @@ internal static class SmokeTests
         int nextNumber = (int)Call("ApplyDistributionCaseApproval", ApprovalSourceCase(), ApprovalBatch(distribution), distribution.Cases[0],
             new WienaDB.Models.symbol { ident = 101, id_firmy = 7, oznaczenie = "KA", typ = 2 }, 9015, lastNumber, DateTime.Now);
         Equal(109, nextNumber, "The actual decree did not continue after the highest reserved number.");
+        var second = ApprovalSourceCase();
+        second.ident = distribution.Cases[1].WienaCaseId;
+        second.sygnatura = distribution.Cases[1].Signature;
+        nextNumber = (int)Call("ApplyDistributionCaseApproval", second, ApprovalBatch(distribution), distribution.Cases[1],
+            new WienaDB.Models.symbol { ident = 101, id_firmy = 7, oznaczenie = "KA", typ = 2 }, 9029, nextNumber, DateTime.Now);
+        Equal(110, nextNumber, "Historical duplicate maxima interrupted consecutive numbering for the next office.");
+        Equal("KA-110/2026", second.sygnatura, "The second new case reused historical numbering.");
+        for (int i = 0; i < cases.Length; i++) AssertUnchangedProperties(cases[i], originalCases[i]);
     }
 
     private static Dictionary<string, object> PropertySnapshot(object value)
@@ -1516,6 +2000,270 @@ internal static class SmokeTests
         return value.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public)
             .Where(p => p.CanRead && p.GetIndexParameters().Length == 0)
             .ToDictionary(p => p.Name, p => p.GetValue(value, null));
+    }
+
+    private static WienaDB.Models.symbol ExclusionSymbol()
+    {
+        return new WienaDB.Models.symbol { ident = 111, id_firmy = 7, oznaczenie = "EZRM", typ = 3 };
+    }
+
+    private static void BillingExclusionSelectionGuards()
+    {
+        BillingImportBatch batch = ApprovalBatch(ApprovalFixture());
+        ImportSprawBilling import = Read(batch.ImportXml);
+        var merged = Copy(import).SprawaDescriptor[0];
+        merged.BatchRowNumber = 4;
+        import.SprawaDescriptor = import.SprawaDescriptor.Concat(new[] { merged }).ToArray();
+        int[] selected = (int[])Call("ValidateBillingExclusionSelection", batch, import, new[] { 702, 701 });
+        Assert(selected.SequenceEqual(new[] { 701, 702 }), "Selected cases were not sorted or merged rows counted twice.");
+        Reject(delegate { Call("ValidateBillingExclusionSelection", null, import, new[] { 701 }); }, "An absent package allowed exclusion.");
+        foreach (string state in new[] { "Processing", "Approved", String.Empty, "Unknown" })
+        {
+            batch.DistributionState = state;
+            Reject(delegate { Call("ValidateBillingExclusionSelection", batch, import, new[] { 701 }); }, "A locked distribution allowed exclusion.");
+        }
+        batch.DistributionState = "Planning";
+        foreach (string state in new[] { "Draft", "Processing", "ReviewRequired", String.Empty, "Unknown" })
+        {
+            batch.Status = state;
+            Reject(delegate { Call("ValidateBillingExclusionSelection", batch, import, new[] { 701 }); }, "An unfinished import allowed exclusion.");
+        }
+        batch.Status = "Partial";
+        Call("ValidateBillingExclusionSelection", batch, import, new[] { 701 });
+        foreach (int[] ids in new[] { new int[0], new[] { 0 }, new[] { -1 }, new[] { 701, 701 }, new[] { 9999 }, null })
+            Reject(delegate { Call("ValidateBillingExclusionSelection", batch, import, ids); }, "Invalid client case IDs were accepted.");
+        import.SprawaDescriptor[1].czy_ok = false;
+        Reject(delegate { Call("ValidateBillingExclusionSelection", batch, import, new[] { 702 }); }, "A case not registered by this package was selected.");
+        merged.sygn_obciaz = "POC-999/2026";
+        Reject(delegate { Call("ValidateBillingExclusionSelection", batch, import, new[] { 701 }); }, "Conflicting imported signatures were ignored.");
+    }
+
+    private static void BillingExclusionMutation()
+    {
+        BillingImportBatch batch = ApprovalBatch(ApprovalFixture());
+        ImportSprawBilling import = Read(batch.ImportXml);
+        SprImportDescriptor expected = import.SprawaDescriptor[0];
+        string originalXml = Write(import);
+        var source = ApprovalSourceCase();
+        source.kwota = 120.25m;
+        source.nr_ewid = "00001234";
+        source.d_kreacji = new DateTime(2026, 11, 1);
+        var charge = new WienaDB.Models.naleznosc { ident = 3001, id_sprawy = source.ident, kwota = 120.25m };
+        source.naleznosc.Add(charge);
+        var before = PropertySnapshot(source);
+        var chargeBefore = PropertySnapshot(charge);
+        var target = ExclusionSymbol();
+        var existing = new[]
+        {
+            new WienaDB.Models.sprawa { ident = 1, id_firmy = 7, id_symbol = 111, rok = 2026, poz = 10, czyus = 0 },
+            new WienaDB.Models.sprawa { ident = 2, id_firmy = 7, id_symbol = 111, rok = 2026, poz = 15, czyus = 1 },
+            new WienaDB.Models.sprawa { ident = 3, id_firmy = 8, id_symbol = 111, rok = 2026, poz = 900 },
+            new WienaDB.Models.sprawa { ident = 4, id_firmy = 7, id_symbol = 111, rok = 2025, poz = 901 },
+            new WienaDB.Models.sprawa { ident = 5, id_firmy = 7, id_symbol = 111, rok = 2026, poz = 15, czyus = 0 },
+            new WienaDB.Models.sprawa { ident = 6, id_firmy = 7, id_symbol = 111, rok = 2026, poz = 10, czyus = 1 }
+        };
+        var originalCases = existing.Select(PropertySnapshot).ToArray();
+        var numbering = (IQueryable<WienaDB.Models.sprawa>)Call("QueryDistributionNumberingCases", existing.AsQueryable(), 7, 111, 2026);
+        int last = numbering.Select(s => (int?)s.poz).Max().GetValueOrDefault();
+        DateTime at = new DateTime(2026, 11, 16, 14, 0, 0);
+        last = (int)Call("ApplyBillingCaseExclusion", source, batch, expected, target, last, at, null);
+        Equal(16, last, "EZRM numbering reused a deleted number or used another branch/year.");
+        Equal("EZRM-16/2026", source.sygnatura, "The case did not receive the next EZRM signature.");
+        Equal((int?)111, source.id_symbol, "The case did not receive the EZRM dictionary identifier.");
+        Equal(3, source.ksiega, "The case book did not follow the EZRM symbol.");
+        Equal(at, source.d_modyfikacji, "The exclusion did not record modification time.");
+        AssertUnchangedProperties(source, before, "id_symbol", "ksiega", "poz", "rok", "sygnatura", "d_modyfikacji");
+        AssertUnchangedProperties(charge, chargeBefore);
+        Equal(originalXml, Write(import), "Exclusion overwrote original XML registration data.");
+        var committed = PropertySnapshot(source);
+        Equal(last, (int)Call("ApplyBillingCaseExclusion", source, batch, expected, target, last, at.AddDays(1), null),
+            "A retried exclusion consumed a new number.");
+        AssertUnchangedProperties(source, committed);
+        var second = ApprovalSourceCase();
+        second.ident = 702;
+        second.sygnatura = import.SprawaDescriptor[1].sygn_obciaz;
+        second.poz = 2;
+        last = (int)Call("ApplyBillingCaseExclusion", second, batch, import.SprawaDescriptor[1], target, last, at, null);
+        Equal(17, last, "The next excluded case restarted the common EZRM counter.");
+        Equal("EZRM-17/2026", second.sygnatura, "The next excluded case has an inconsistent signature.");
+        for (int i = 0; i < existing.Length; i++) AssertUnchangedProperties(existing[i], originalCases[i]);
+    }
+
+    private static void BillingExclusionOfficeMutation()
+    {
+        BillingImportBatch batch = ApprovalBatch(ApprovalFixture());
+        ImportSprawBilling import = Read(batch.ImportXml);
+        SprImportDescriptor expected = import.SprawaDescriptor[0];
+        string originalXml = Write(import);
+        var target = ExclusionSymbol();
+        var source = ApprovalSourceCase();
+        source.kwota = 120.25m;
+        source.nr_ewid = "00001234";
+        source.d_kreacji = new DateTime(2026, 11, 1);
+        var charge = new WienaDB.Models.naleznosc { ident = 3001, id_sprawy = source.ident, kwota = 120.25m };
+        source.naleznosc.Add(charge);
+        var before = PropertySnapshot(source);
+        var chargeBefore = PropertySnapshot(charge);
+        DateTime at = new DateTime(2026, 11, 25, 14, 0, 0);
+        int last = (int)Call("ApplyBillingCaseExclusion", source, batch, expected, target, 15, at, (int?)9901);
+        Equal(16, last, "The office setting changed the EZRM number increment.");
+        Equal("EZRM-16/2026", source.sygnatura, "Office assignment did not retain the next EZRM signature.");
+        Equal((int?)9901, source.id_kancelarii, "The new EZRM case did not receive the configured Wiena office.");
+        Equal(at, source.d_modyfikacji, "Office assignment did not use the exclusion modification time.");
+        AssertUnchangedProperties(source, before, "id_symbol", "ksiega", "poz", "rok", "sygnatura", "d_modyfikacji", "id_kancelarii");
+        AssertUnchangedProperties(charge, chargeBefore);
+        Equal(originalXml, Write(import), "The default office altered the original imported XML.");
+
+        var committed = PropertySnapshot(source);
+        foreach (int? currentDefault in new int?[] { 9901, 9902, null })
+        {
+            Equal(last, (int)Call("ApplyBillingCaseExclusion", source, batch, expected, target, last, at.AddDays(1), currentDefault),
+                "A retry after changing or clearing the default consumed another EZRM number.");
+            AssertUnchangedProperties(source, committed);
+        }
+
+        foreach (int? emptyOffice in new int?[] { null, 0 })
+        {
+            var legacy = ApprovalSourceCase();
+            legacy.id_kancelarii = emptyOffice;
+            int legacyLast = (int)Call("ApplyBillingCaseExclusion", legacy, batch, expected, target, 20, at, null);
+            Equal(emptyOffice, legacy.id_kancelarii, "An unconfigured default changed the former unassigned-office representation.");
+            var legacyCommitted = PropertySnapshot(legacy);
+            Equal(legacyLast, (int)Call("ApplyBillingCaseExclusion", legacy, batch, expected, target, legacyLast, at.AddDays(1), (int?)9901),
+                "A legacy EZRM retry consumed another number after configuring a default.");
+            AssertUnchangedProperties(legacy, legacyCommitted);
+        }
+
+        foreach (int invalidOffice in new[] { 0, -1 })
+        {
+            var unchanged = ApprovalSourceCase();
+            var original = PropertySnapshot(unchanged);
+            Reject(delegate { Call("ApplyBillingCaseExclusion", unchanged, batch, expected, target, 15, at, (int?)invalidOffice); },
+                "An invalid configured office was accepted for a new EZRM case.");
+            AssertUnchangedProperties(unchanged, original);
+        }
+    }
+
+    private static void BillingExclusionOfficeValidation()
+    {
+        var active = new WienaDB.Models.firma { ident = 9901, typ = 9, aktywna = 1 };
+        var before = PropertySnapshot(active);
+        Call("ValidateBillingExclusionOffice", active);
+        AssertUnchangedProperties(active, before);
+        Reject(delegate { Call("ValidateBillingExclusionOffice", new object[] { null }); }, "An absent Wiena office was accepted.");
+        foreach (Action<WienaDB.Models.firma> change in new Action<WienaDB.Models.firma>[]
+        {
+            f => f.ident = 0, f => f.ident = -1, f => f.typ = 1, f => f.typ = 0,
+            f => f.aktywna = 0, f => f.aktywna = 2
+        })
+        {
+            var invalid = new WienaDB.Models.firma { ident = 9901, typ = 9, aktywna = 1 };
+            change(invalid);
+            var unchanged = PropertySnapshot(invalid);
+            Reject(delegate { Call("ValidateBillingExclusionOffice", invalid); }, "An inactive, non-office or malformed Wiena firm was accepted.");
+            AssertUnchangedProperties(invalid, unchanged);
+        }
+    }
+
+    private static void BillingExclusionOfficeConfigurationGuards()
+    {
+        Call("ValidateBillingExclusionOfficeSelection", 0, 0, null);
+        Call("ValidateBillingExclusionOfficeSelection", 0, 9901, null);
+        Call("ValidateBillingExclusionOfficeSelection", 9901, 9901, (int?)9901);
+        Call("ValidateBillingExclusionOfficeSelection", 9901, 9902, (int?)9901);
+        Call("ValidateBillingExclusionOfficeSelection", 9901, 0, (int?)9901);
+        foreach (int?[] request in new[]
+        {
+            new int?[] { 0, 9902, 9901 }, new int?[] { 9901, 9902, null },
+            new int?[] { 9901, 9902, 9902 }, new int?[] { 9901, 0, 9902 },
+            new int?[] { -1, 9902, null }, new int?[] { 0, -1, null },
+            new int?[] { 0, 9902, 0 }, new int?[] { 0, 9902, -1 }
+        })
+            Reject(delegate { Call("ValidateBillingExclusionOfficeSelection", request[0].Value, request[1].Value, request[2]); },
+                "A stale or malformed EZRM configuration edit could overwrite the current default.");
+    }
+
+    private static void BillingExclusionOfficeCompanyScope()
+    {
+        Call("ValidateBillingExclusionConfigurationCompany", 1, "Mode=Test;Firma=1");
+        Call("ValidateBillingExclusionConfigurationCompany", 12, " Mode = Test ; fIrMa = 12 ; Other=Value ; ");
+        foreach (string runMode in new[]
+        {
+            null, String.Empty, "Mode=Test", "OtherFirma=1", "Firma", "Firma=",
+            "Firma=abc", "Firma=1=2", "Firma=2147483648", "Firma=0", "Firma=-1",
+            "Firma=1;Firma=1", "Firma=1; firma = 2", "Firma=1;Firma=invalid"
+        })
+            Reject(delegate { Call("ValidateBillingExclusionConfigurationCompany", 1, runMode); },
+                "Missing, malformed or ambiguous server company configuration allowed an EZRM setting change.");
+        foreach (int requested in new[] { 0, -1, 2, Int32.MaxValue })
+            Reject(delegate { Call("ValidateBillingExclusionConfigurationCompany", requested, "Mode=Test;Firma=1"); },
+                "A request could access another company's EZRM configuration.");
+    }
+
+    private static void BillingExclusionMutationGuards()
+    {
+        BillingImportBatch batch = ApprovalBatch(ApprovalFixture());
+        SprImportDescriptor expected = Read(batch.ImportXml).SprawaDescriptor[0];
+        foreach (Action<WienaDB.Models.sprawa> change in new Action<WienaDB.Models.sprawa>[]
+        {
+            s => s.ident = 9999, s => s.id_firmy = 8, s => s.czyus = 1, s => s.id_symbol = 222,
+            s => s.rok = 2025, s => s.sygnatura = "POC-999/2026", s => s.id_kancelarii = 9015
+        })
+        {
+            var source = ApprovalSourceCase();
+            change(source);
+            var before = PropertySnapshot(source);
+            Reject(delegate { Call("ApplyBillingCaseExclusion", source, batch, expected, ExclusionSymbol(), 10, DateTime.Now, null); },
+                "A changed case outside the original waiting room could be excluded.");
+            AssertUnchangedProperties(source, before);
+        }
+        Reject(delegate { Call("ApplyBillingCaseExclusion", null, batch, expected, ExclusionSymbol(), 10, DateTime.Now, null); }, "A missing source case was accepted.");
+        foreach (int last in new[] { Int32.MaxValue, 999999 })
+        {
+            var source = ApprovalSourceCase();
+            var before = PropertySnapshot(source);
+            bool rejected = false;
+            try { Call("ApplyBillingCaseExclusion", source, batch, expected, ExclusionSymbol(), last, DateTime.Now, null); }
+            catch (OverflowException) { rejected = last == Int32.MaxValue; }
+            catch (InvalidOperationException) { rejected = last != Int32.MaxValue; }
+            Assert(rejected, "Invalid EZRM numbering was accepted.");
+            AssertUnchangedProperties(source, before);
+        }
+        var target = ExclusionSymbol();
+        target.oznaczenie = "OTHER";
+        Reject(delegate { Call("ApplyBillingCaseExclusion", ApprovalSourceCase(), batch, expected, target, 0, DateTime.Now, null); }, "A non-EZRM symbol excluded a case.");
+        target = ExclusionSymbol();
+        target.id_firmy = 8;
+        Reject(delegate { Call("ApplyBillingCaseExclusion", ApprovalSourceCase(), batch, expected, target, 0, DateTime.Now, null); }, "EZRM from another branch was accepted.");
+    }
+
+    private static void BillingExclusionDisplay()
+    {
+        BillingImportBatch batch = ApprovalBatch(ApprovalFixture());
+        ImportSprawBilling import = Read(batch.ImportXml);
+        var first = ApprovalSourceCase();
+        var second = ApprovalSourceCase();
+        second.ident = 702;
+        second.id_symbol = 111;
+        second.sygnatura = "EZRM-16/2026";
+        second.id_kancelarii = 9901;
+        import.SprawaDescriptor[0].SelectedForExclusion = true;
+        Call("ApplyBillingExclusionDisplay", import, batch, new[] { first, second }, new[] { ExclusionSymbol() });
+        Assert(import.SprawaDescriptor[0].CanExcludeFromDistribution && !import.SprawaDescriptor[0].ExcludedFromDistribution,
+            "A waiting imported case could not be selected for exclusion.");
+        Assert(!import.SprawaDescriptor[0].SelectedForExclusion, "Refresh submitted stale exclusion selection.");
+        Assert(import.SprawaDescriptor[1].ExcludedFromDistribution && !import.SprawaDescriptor[1].CanExcludeFromDistribution,
+            "A live EZRM case was selectable again or not shown as excluded.");
+        Equal("EZRM-16/2026", import.SprawaDescriptor[1].CurrentWienaSignature, "The first screen lost the current EZRM signature.");
+        Equal("POC-2/2026", import.SprawaDescriptor[1].sygn_obciaz, "Display enrichment overwrote the original registration signature.");
+        Assert(!import.SprawaDescriptor[2].CanExcludeFromDistribution, "A missing source case remained selectable.");
+        ImportSprawBilling roundTrip = Copy(import);
+        Assert(roundTrip.SprawaDescriptor[1].ExcludedFromDistribution, "XML lost the authoritative exclusion display.");
+        import.SprawaDescriptor[0].SelectedForExclusion = true;
+        Assert(!Copy(import).SprawaDescriptor[0].SelectedForExclusion, "Pending UI selection leaked into the stored XML envelope.");
+        batch.DistributionState = "Approved";
+        Call("ApplyBillingExclusionDisplay", import, batch, new[] { first, second }, new[] { ExclusionSymbol() });
+        Assert(import.SprawaDescriptor.All(r => !r.CanExcludeFromDistribution), "An approved package exposed exclusion selection.");
     }
 
     private static void AssertUnchangedProperties(object value, Dictionary<string, object> before, params string[] allowedChanges)
@@ -1638,6 +2386,7 @@ internal static class SmokeTests
     {
         BillingDistribution distribution = ApprovalFixture();
         distribution.NumberingYear = 2031;
+        distribution.Cases.Single(c => c.ExcludedFromDistribution).Signature = "EZRM-18/2026";
         distribution.Offices = distribution.Offices.Concat(new[]
         {
             new BillingDistributionOffice { UnitId = 30, WienaFirmaId = 9032, Name = "Kancelaria C",
@@ -1670,8 +2419,10 @@ internal static class SmokeTests
             "Two offices sharing a symbol generated duplicate or nonconsecutive signatures.");
         Equal("KA-20/2026", distribution.Cases.Single(c => c.WienaCaseId == 706).DecreeSignature,
             "An already committed case received a newly proposed number.");
-        Assert(distribution.Cases.Where(c => !c.Eligible || !c.AssignedUnitId.HasValue)
-            .All(c => String.IsNullOrEmpty(c.DecreeSignature)), "Excluded or unassigned cases retain a target signature.");
+        Equal("EZRM-18/2026", distribution.Cases.Single(c => c.ExcludedFromDistribution).DecreeSignature,
+            "A proposal hid or replaced an existing EZRM signature.");
+        Assert(distribution.Cases.Where(c => !c.ExcludedFromDistribution && (!c.Eligible || !c.AssignedUnitId.HasValue))
+            .All(c => String.IsNullOrEmpty(c.DecreeSignature)), "Unassigned cases retain a target signature.");
         Assert(distribution.Cases.Where(c => c.Eligible && c.AssignedUnitId.HasValue)
             .All(c => String.IsNullOrEmpty(c.DecreeSignatureIssue)), "A successful preview retained a stale issue.");
         Assert(unchangedCounters.SequenceEqual(counters.OrderBy(p => p.Key)), "A preview reserved or mutated the supplied counters.");
@@ -1682,6 +2433,53 @@ internal static class SmokeTests
         FillSignaturePreview(distribution, PreviewSymbols().Reverse(), counters);
         Assert(distribution.Cases.All(c => expected[c.WienaCaseId] == c.DecreeSignature),
             "Row or dictionary ordering changed the proposed numbering.");
+    }
+
+    private static void DistributionEzrmSignatureBeforeAllocation()
+    {
+        BillingDistribution distribution = ApprovalFixture();
+        distribution.HasSavedProposal = false;
+        distribution.ProposalId = Guid.Empty;
+        foreach (var row in distribution.Cases)
+        {
+            row.AssignedUnitId = null;
+            row.AssignedOfficeName = null;
+            row.SignatureBeforeApproval = row.Signature;
+            row.DecreeSignature = "STALE-1/2026";
+            row.DecreeSignatureIssue = "stale preview problem";
+        }
+        var excluded = distribution.Cases.Single(c => c.ExcludedFromDistribution);
+        excluded.Signature = "EZRM-18/2026";
+        Call("InitializeDistributionSettings", distribution);
+        // No assignments exist: this path must show the actual signature without
+        // opening Wiena for numbering or generating a proposal.
+        Call("LoadDistributionSignaturePreview", distribution);
+        Equal("EZRM-18/2026", excluded.DecreeSignature, "EZRM is hidden before the first proposal.");
+        Equal("POC-3/2026", excluded.SignatureBeforeApproval, "EZRM replaced the original registration signature.");
+        Assert(distribution.Cases.All(c => !c.AssignedUnitId.HasValue && !c.Decreed), "Opening the signature display assigned or decreed a case.");
+        Assert(!distribution.HasSavedProposal && distribution.ProposalId == Guid.Empty, "Displaying EZRM generated a proposal.");
+        Assert(distribution.Cases.Where(c => !c.ExcludedFromDistribution).All(c => String.IsNullOrEmpty(c.DecreeSignature)),
+            "Waiting cases received target signatures before proposing a distribution.");
+        Assert(distribution.Cases.All(c => String.IsNullOrEmpty(c.DecreeSignatureIssue)), "A signature reset retained stale errors.");
+
+        distribution.Offices[0].CountPercent = distribution.Offices[0].AmountPercent = 70m;
+        distribution.Offices[1].CountPercent = distribution.Offices[1].AmountPercent = 30m;
+        BillingDistributionAllocator.RefreshTotals(distribution);
+        Equal("EZRM-18/2026", excluded.DecreeSignature, "Changing the targets cleared the actual EZRM signature.");
+        Assert(distribution.Offices.All(o => o.CaseCount == 0 && o.TotalAmount == 0m), "Unproposed cases contributed assigned balances.");
+
+        distribution.Cases = new[] { excluded };
+        Call("InitializeDistributionSettings", distribution);
+        Call("LoadDistributionSignaturePreview", distribution);
+        Equal("EZRM-18/2026", excluded.DecreeSignature, "An entirely excluded batch lost its current signature.");
+        Assert(distribution.Offices.All(o => o.TargetCaseCount == 0 && o.TargetAmount == 0m), "Excluded cases entered allocation targets.");
+        var reopened = CopyDistribution(distribution);
+        Equal("EZRM-18/2026", reopened.Cases[0].DecreeSignature, "The response XML lost the displayed EZRM signature.");
+        Equal("POC-3/2026", reopened.Cases[0].SignatureBeforeApproval, "The response XML lost the original registration signature.");
+        reopened.Offices = new BillingDistributionOffice[0];
+        Call("InitializeDistributionSettings", reopened);
+        Call("LoadDistributionSignaturePreview", reopened);
+        Equal("EZRM-18/2026", reopened.Cases[0].DecreeSignature, "Showing EZRM required a configured participating office.");
     }
 
     private static void DistributionSignaturePreviewRefresh()
@@ -1883,12 +2681,10 @@ internal static class SmokeTests
         RejectManualAssignment(d => d.HasSavedProposal = false, 702, 10, "Unsaved assignments could be edited.");
         RejectManualAssignment(d => d.ProposalId = Guid.Empty, 702, 10, "A legacy proposal without a revision could be edited.");
         RejectManualAssignment(d => d.Cases[1].Eligible = false, 702, 10, "An excluded case could be manually assigned.");
-        RejectManualAssignment(d => d.Cases[1].StatusId = 99, 702, 10, "An obsolete status-85 eligibility flag bypassed the live status.");
+        RejectManualAssignment(d => d.Cases[1].ExcludedFromDistribution = true, 702, 10, "An obsolete eligibility flag bypassed the EZRM exclusion.");
         RejectManualAssignment(d => d.Cases[1].Decreed = true, 702, 10, "A decreed case could be edited.");
         RejectManualAssignment(d => d.Cases[1].AssignedUnitId = null, 702, 10, "A case without a proposal assignment could be edited.");
         RejectManualAssignment(d => d.Cases[1].AssignmentBlockReason = "Brak mapowania kancelarii.", 702, 10, "An unresolved case could bypass its block.");
-        RejectManualAssignment(d => d.Cases[1].PreviousWienaCaseId = 100, 702, 10, "Missing historical office mapping could be bypassed.");
-        RejectManualAssignment(d => d.Cases[1].PreviousWienaFirmaId = 9999, 702, 10, "Incomplete historical mapping could be bypassed.");
         RejectManualAssignment(d => d.Offices[0].WienaFirmaId = 0, 702, 10, "An office without a Wiena mapping was selectable.");
         RejectManualAssignment(d => { }, 9999, 10, "A case outside the batch could be edited.");
         RejectManualAssignment(d => { }, 702, 9999, "An office outside the configured participants was selectable.");
@@ -1994,11 +2790,10 @@ internal static class SmokeTests
         Assert(!current.Cases[0].AssignedUnitId.HasValue && !current.Cases[0].ManualAssignment,
             "Reopening retargeted a manual choice through a changed office mapping.");
         current = EmptyApprovalAssignments();
-        current.Cases[0].Eligible = false;
-        current.Cases[0].StatusId = 99;
+        current.Cases[0].ExcludedFromDistribution = true;
         Call("RestoreBillingDistribution", current, xml);
         Assert(!current.Cases[0].AssignedUnitId.HasValue && !current.Cases[0].ManualAssignment,
-            "An excluded case retained a manual assignment.");
+            "An excluded case retained a manual assignment through a stale eligibility flag.");
     }
 
     private static void ManualAssignmentRecalculation()

@@ -363,9 +363,15 @@
     <Compile Include="Imports\BillingImportBatchService.cs" />
     <Compile Include="Imports\BillingDistributionService.cs" />
     <Compile Include="Imports\BillingDistributionApproval.cs" />
+    <Compile Include="Imports\BillingDistributionExclusion.cs" />
+    <Compile Include="Imports\BillingExclusionConfiguration.cs" />
+    <Compile Include="Imports\BillingDistributionSql.cs" />
+    <Compile Include="Imports\BillingRelatedOffices.cs" />
     <Compile Include="Imports\BillingDistributionManualAssignment.cs" />
     <Compile Include="Imports\BillingDistributionSignaturePreview.cs" />
     <Compile Include="Imports\BillingDistributionHistory.cs" />
+    <Compile Include="Imports\BillingDistributionReportService.cs" />
+    <Compile Include="Imports\BillingDistributionReportBuilder.cs" />
     <Compile Include="Imports\ImportValidators.cs" />
     <Compile Include="Imports\Tools1\NalSprawHelper.cs" />
     <Compile Include="Imports\Tools1\ZalKomHelper.cs" />
@@ -378,6 +384,7 @@
     </Compile>
     <Compile Include="Models\BillingImportClasses.cs" />
     <Compile Include="Models\BillingDistribution.cs" />
+    <Compile Include="Models\BillingDistributionReport.cs" />
     <Compile Include="Models\CCNB.cs" />
     <Compile Include="Models\CountDokOdebr.cs" />
     <Compile Include="Models\DataAnnotationFix.cs" />

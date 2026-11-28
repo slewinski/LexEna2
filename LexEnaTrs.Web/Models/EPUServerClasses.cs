@@ -618,6 +618,7 @@ namespace LexEnaTrs.Web
                 // lista dowodów
                 i = 0;
                 _pozew.ListaDowodow = new System.Collections.ObjectModel.ObservableCollection<typDowod>();
+                var notyOdsetkowe = new List<typDowod>();
                 foreach (var rr in _sprawa.Naleznosc)
                 {  // faktury 
                     if (rr.TypNaleznosci.TypNal != 1) continue;
@@ -651,6 +652,7 @@ namespace LexEnaTrs.Web
                         _dowod.TypDowodu = typRodzajDowodu.inny;
                         _dowod.FaktStwierdzany = "Istnienie zobowiązania, jego wysokość i termin zapłaty";
                         _dowod.Opis = "Nota odsetkowa na kwotę " + rr.kwota.Value.ToString("C", new CultureInfo("pl-PL")) + " z terminem płatności przypadajacym na " + ((DateTime)(rr.data_n)).ToString("yyyy-MM-dd") + (String.IsNullOrWhiteSpace(rr.opis2) ? "" : " " + rr.opis2); 
+                        notyOdsetkowe.Add(_dowod);
                     }
                     else
                     {
@@ -716,6 +718,7 @@ namespace LexEnaTrs.Web
                 _pozew.ListaRoszczen = new System.Collections.ObjectModel.ObservableCollection<typRoszczenie>();
                 // roszczenia
                 j = 0;
+                Odsetki pierwszeOdsetki = null;
                 foreach (var ry in _sprawa.Naleznosc)
                 {
                     if (ry.TypNaleznosci.TypNal != 1) continue;    
@@ -729,6 +732,7 @@ namespace LexEnaTrs.Web
                         listaPoWplacie = _buildRoszczenie(ry);
                         if (listaPoWplacie.Count > 0)
                         {
+                            pierwszeOdsetki = pierwszeOdsetki ?? ry.Odsetki.FirstOrDefault();
                             _roszczenie = listaPoWplacie.First();
                             _roszczenie.Numer = j;
                             _roszczenie.Dowody = new System.Collections.ObjectModel.ObservableCollection<int>();
@@ -774,6 +778,7 @@ namespace LexEnaTrs.Web
                     _roszczenie.Odsetki = new System.Collections.ObjectModel.ObservableCollection<typOkresOdsetkowy>();
                     if (ry.Odsetki.Count > 0)  // jeśli sa odsetki
                     {
+                        pierwszeOdsetki = pierwszeOdsetki ?? ry.Odsetki.FirstOrDefault();
                         foreach (var rz in ry.Odsetki)
                         {
                             _odsetki = new typOkresOdsetkowy();//_odsetki = new
@@ -819,6 +824,9 @@ namespace LexEnaTrs.Web
                     }
                     _pozew.ListaRoszczen.Add(_roszczenie);
                 }
+
+                EPUCalc.UzupelnijOpisyNotOdsetkowych(notyOdsetkowe,
+                    pierwszeOdsetki == null ? null : pierwszeOdsetki.NazwyOdsetek_Id);
 
                 // opłata sądowa
                 _pozew.OplataSadowa = new typOplata();

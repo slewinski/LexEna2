@@ -10,11 +10,13 @@ namespace LexEnaTrs.Web
     {
         private static void LoadDistributionSignaturePreview(BillingDistribution distribution)
         {
-            if (!distribution.Cases.Any(c => c.Eligible && c.AssignedUnitId.HasValue && !c.Decreed)) return;
+            // EZRM is already recorded in Wiena; show it even before any proposal exists.
+            ResetDistributionSignaturePreview(distribution);
+            if (!distribution.Cases.Any(c => c.Eligible && !c.ExcludedFromDistribution && c.AssignedUnitId.HasValue && !c.Decreed)) return;
             using (var wiena = new wiena_centralEntities())
             {
                 var symbols = wiena.symbol.Where(s => s.id_firmy == distribution.BranchId).ToList();
-                var assignedUnits = new HashSet<int>(distribution.Cases.Where(c => c.Eligible && c.AssignedUnitId.HasValue && !c.Decreed)
+                var assignedUnits = new HashSet<int>(distribution.Cases.Where(c => c.Eligible && !c.ExcludedFromDistribution && c.AssignedUnitId.HasValue && !c.Decreed)
                     .Select(c => c.AssignedUnitId.Value));
                 var symbolIds = new HashSet<int>();
                 foreach (var office in distribution.Offices.Where(o => assignedUnits.Contains(o.UnitId)))
@@ -36,14 +38,10 @@ namespace LexEnaTrs.Web
             var dictionary = symbols.ToList();
             var numbers = new Dictionary<int, int>(lastNumbers);
             var numberIssues = new Dictionary<int, string>();
-            foreach (var item in distribution.Cases)
-            {
-                item.DecreeSignature = item.Decreed ? item.Signature : null;
-                item.DecreeSignatureIssue = null;
-            }
+            ResetDistributionSignaturePreview(distribution);
             // Match the final assignment order and share one counter between offices
             // that use the same symbol. This is a read-only estimate, not a reservation.
-            foreach (var item in distribution.Cases.Where(c => c.Eligible && c.AssignedUnitId.HasValue && !c.Decreed).OrderBy(c => c.WienaCaseId))
+            foreach (var item in distribution.Cases.Where(c => c.Eligible && !c.ExcludedFromDistribution && c.AssignedUnitId.HasValue && !c.Decreed).OrderBy(c => c.WienaCaseId))
             {
                 symbol target = null;
                 try
@@ -71,6 +69,15 @@ namespace LexEnaTrs.Web
             }
         }
 
+        private static void ResetDistributionSignaturePreview(BillingDistribution distribution)
+        {
+            foreach (var item in distribution.Cases)
+            {
+                item.DecreeSignature = item.Decreed || item.ExcludedFromDistribution ? item.Signature : null;
+                item.DecreeSignatureIssue = null;
+            }
+        }
+
         private static void SetDistributionSignatureColumns(BillingDistribution distribution, ImportSprawBilling import)
         {
             var registered = BuildDistributionCases(import).Where(c => c.WienaCaseId > 0).ToDictionary(c => c.WienaCaseId);
@@ -79,7 +86,7 @@ namespace LexEnaTrs.Web
                 BillingDistributionCase source;
                 if (registered.TryGetValue(item.WienaCaseId, out source) && !String.IsNullOrWhiteSpace(source.SignatureBeforeApproval))
                     item.SignatureBeforeApproval = source.SignatureBeforeApproval;
-                if (item.Decreed)
+                if (item.Decreed || item.ExcludedFromDistribution)
                 {
                     item.DecreeSignature = item.Signature;
                     item.DecreeSignatureIssue = null;

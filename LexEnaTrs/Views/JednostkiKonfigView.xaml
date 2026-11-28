@@ -9,6 +9,7 @@
 			   >
     <UserControl.Resources>
         <views:WienaDistributionSymbolList x:Key="WienaDistributionSymbols" />
+        <views:WienaRelatedOfficeEditor x:Key="RelatedOfficeEditor" />
         <DataTemplate x:Key="JednostkaWindykFormTemplate" >
             <Grid Margin="0">
                 <Grid Margin="1,1,1,1">
@@ -30,6 +31,7 @@
                             <RowDefinition Height="35" />
                             <RowDefinition Height="40" />
                             <RowDefinition Height="25" />
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="40" />
                             <RowDefinition Height="Auto" />
 
@@ -57,14 +59,45 @@
                             <TextBlock Text="ID kancelarii w Wienie: " />
                             <TextBlock Text="{Binding WienaFirmaId, TargetNullValue='brak powiązania'}" FontWeight="Bold" />
                         </StackPanel>
-                        <telerik:DataFormComboBoxField Grid.Row="5" Grid.ColumnSpan="2" Width="540"
+                        <Border Grid.Row="5" Grid.ColumnSpan="2" Margin="10,4,0,10" Padding="8"
+                                BorderBrush="#CCD5DF" BorderThickness="1" Width="530" HorizontalAlignment="Left"
+                                DataContext="{StaticResource RelatedOfficeEditor}">
+                            <StackPanel>
+                                <TextBlock Text="Kancelarie powiązane" FontWeight="Bold" />
+                                <TextBlock Text="Historia dłużnika w tych kancelariach wskazuje powyższą kancelarię do przydziału."
+                                           TextWrapping="Wrap" Margin="0,3,0,6" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <telerik:RadComboBox ItemsSource="{Binding typKancelarieWiena, Source={StaticResource KonfiguracjaWiena}}"
+                                        DisplayMemberPath="Nazwa" SelectedItem="{Binding SelectedOffice, Mode=TwoWay}"
+                                        IsEditable="False" IsEnabled="{Binding CanEdit}" Loaded="RelatedOfficeChoices_Loaded" MinWidth="250" />
+                                    <telerik:RadButton Grid.Column="1" Content="Dodaj" Click="AddRelatedOffice_Click" IsEnabled="{Binding CanEdit}" Margin="6,0,0,0" Padding="10,3" />
+                                </Grid>
+                                <telerik:RadGridView ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+                                    Height="115" Margin="0,6,0,0" IsReadOnly="True" AutoGenerateColumns="False"
+                                    ShowGroupPanel="False" IsFilteringAllowed="False" SelectionMode="Single"
+                                    IsSynchronizedWithCurrentItem="False">
+                                    <telerik:RadGridView.Columns>
+                                        <telerik:GridViewDataColumn Header="ID Wiena" DataMemberBinding="{Binding Id}" Width="75" />
+                                        <telerik:GridViewDataColumn Header="Kancelaria powiązana" DataMemberBinding="{Binding Name}" Width="*" />
+                                    </telerik:RadGridView.Columns>
+                                </telerik:RadGridView>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <telerik:RadButton Content="Usuń zaznaczoną" Click="RemoveRelatedOffice_Click" IsEnabled="{Binding CanEdit}" Padding="6,3" />
+                                    <telerik:RadButton Content="Zapisz kancelarie powiązane" Click="SaveRelatedOffices_Click" IsEnabled="{Binding CanSave}" Margin="6,0,0,0" Padding="6,3" />
+                                    <telerik:RadButton Content="Odśwież" Click="ReloadRelatedOffices_Click" IsEnabled="{Binding CanReload}" Margin="6,0,0,0" Padding="6,3" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <telerik:DataFormComboBoxField Grid.Row="6" Grid.ColumnSpan="2" Width="540"
                             Label="Symbol spraw w Wienie" HorizontalAlignment="Left"
                             DataMemberBinding="{Binding SymbolSprawWiena, Mode=OneWay}"
                             ItemsSource="{StaticResource WienaDistributionSymbols}"
                             DisplayMemberPath="DisplayName" SelectedValuePath="Symbol"
                             Loaded="WienaSymbolField_Loaded"
                             ToolTipService.ToolTip="Wybierz symbol z tabeli symbol w Wienie. Przy oznaczeniu podano oddziały, w których występuje." />
-                        <StackPanel Grid.Row="6" Grid.ColumnSpan="2" Margin="10,0,0,8">
+                        <StackPanel Grid.Row="7" Grid.ColumnSpan="2" Margin="10,0,0,8">
                             <TextBlock TextWrapping="Wrap" Text="Symbol jest wymagany przed zatwierdzeniem podziału. Wybierz „Brak symbolu”, aby usunąć przypisanie." />
                             <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                                 <TextBlock Text="Zapisany symbol: " />
@@ -216,24 +249,50 @@
     <Grid x:Name="LayoutRoot" Background="White" Height="Auto">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="2*" MinWidth="420" />
             <ColumnDefinition Width="3*" MinWidth="550" />
         </Grid.ColumnDefinitions>
-        <Grid Grid.ColumnSpan="2" Margin="4,4,4,8">
+        <Border x:Name="ExclusionOfficePanel" Grid.ColumnSpan="2" Margin="4,4,4,8" Padding="10"
+                Background="#FFF0F5FA" BorderBrush="#CCD5DF" BorderThickness="1"
+                DataContext="{StaticResource KonfiguracjaWiena}">
+            <StackPanel>
+                <TextBlock Text="Domyślna kancelaria Wieny dla spraw EZRM" FontWeight="Bold" />
+                <TextBlock Text="Ustawienie wspólne dla firmy, niezależne od wybranej jednostki i udziału kancelarii w podziale."
+                           TextWrapping="Wrap" Margin="0,3,0,6" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <telerik:RadComboBox x:Name="ExclusionOfficeCombo" IsEnabled="False" IsEditable="False"
+                        DisplayMemberPath="Nazwa" SelectedValuePath="Numer" MinWidth="280"
+                        ClearSelectionButtonVisibility="Collapsed" SelectionChanged="ExclusionOffice_SelectionChanged" />
+                    <telerik:RadButton x:Name="SaveExclusionOfficeButton" Grid.Column="1" Content="Zapisz ustawienie EZRM"
+                        IsEnabled="False" Click="SaveExclusionOffice_Click" Margin="8,0,0,0" Padding="8,4" />
+                    <telerik:RadButton x:Name="ReloadExclusionOfficeButton" Grid.Column="2" Content="Odśwież"
+                        Click="ReloadExclusionOffice_Click" Margin="8,0,0,0" Padding="8,4" />
+                </Grid>
+                <TextBlock x:Name="ExclusionOfficeSaved" TextWrapping="Wrap" Margin="0,5,0,0" />
+                <TextBlock x:Name="ExclusionOfficeStatus" Text="Odczyt ustawienia EZRM..." TextWrapping="Wrap" Margin="0,3,0,0" />
+            </StackPanel>
+        </Border>
+        <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="4,4,4,8">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <TextBlock x:Name="SymbolLoadStatus" Text="Odczyt symboli spraw z Wieny..." TextWrapping="Wrap" VerticalAlignment="Center" />
             <telerik:RadButton x:Name="RetrySymbolsButton" Grid.Column="1" Content="Ponów odczyt symboli" Click="RetrySymbols_Click" Visibility="Collapsed" Margin="8,0,0,0" Padding="8,4" />
         </Grid>
-        <telerik:RadDomainDataSource AutoLoad="False" Height="0"   x:Name="JednostkiWindykacjidds" QueryName="GetJednostkaWindykacjiQuery" Width="0" Grid.Column="1" Grid.Row="1" >
+        <telerik:RadDomainDataSource AutoLoad="False" Height="0"   x:Name="JednostkiWindykacjidds" QueryName="GetJednostkaWindykacjiQuery" Width="0" Grid.Column="1" Grid.Row="2" >
             <telerik:RadDomainDataSource.DomainContext>
                 <my:LexEnaMeritumDomainContext />
             </telerik:RadDomainDataSource.DomainContext>
 
         </telerik:RadDomainDataSource>
-        <telerik:RadGridView Grid.Row="1" HorizontalAlignment="Stretch" Name="JednostkiWindykacjiGridView" ItemsSource="{Binding DataView,ElementName=JednostkiWindykacjidds}" IsReadOnly="True" VerticalAlignment="Top"  IsFilteringAllowed="False" IsEnabled="True" AutoGenerateColumns="False" CanUserSortColumns="False" ShowGroupPanel="False" Margin="0,0,4,0">
+        <telerik:RadGridView Grid.Row="2" HorizontalAlignment="Stretch" Name="JednostkiWindykacjiGridView" ItemsSource="{Binding DataView,ElementName=JednostkiWindykacjidds}" IsReadOnly="True" VerticalAlignment="Top"  IsFilteringAllowed="False" IsEnabled="True" AutoGenerateColumns="False" CanUserSortColumns="False" ShowGroupPanel="False" Margin="0,0,4,0">
             <telerik:RadGridView.Columns>
                 <telerik:GridViewDataColumn  Header="Typ" Width="150" DataMemberBinding="{Binding TypJednostki,Converter={StaticResource TypJednostkiConverter}}" IsFilterable="false"  HeaderTextAlignment="Center" MinWidth="5" TextAlignment="Center" />
                 <telerik:GridViewDataColumn  Header="Nazwa" Width="*" DataMemberBinding="{Binding Nazwa}" IsFilterable="false"  HeaderTextAlignment="Center" MinWidth="5" TextAlignment="Center"  />
@@ -242,9 +301,11 @@
                 <telerik:GridViewDataColumn Header="Symbol Wiena" Width="100" DataMemberBinding="{Binding SymbolSprawWiena}" IsReadOnly="True" />
             </telerik:RadGridView.Columns>
         </telerik:RadGridView>
-        <telerik:RadDataForm Name="JednostkiDataForm" ItemsSource="{Binding DataView,ElementName=JednostkiWindykacjidds}" AutoGenerateFields="False" CancelButtonContent="Anuluj" Grid.Column="1" Grid.Row="1" Margin="0,0,0,0" IsEnabled="False"
+        <telerik:RadDataForm Name="JednostkiDataForm" ItemsSource="{Binding DataView,ElementName=JednostkiWindykacjidds}" AutoGenerateFields="False" CancelButtonContent="Anuluj" Grid.Column="1" Grid.Row="2" Margin="0,0,0,0" IsEnabled="False"
                              ReadOnlyTemplate="{StaticResource JednostkaWindykFormTemplate}"
                              NewItemTemplate="{StaticResource JednostkaWindykFormTemplate}"
-                             EditTemplate="{StaticResource JednostkaWindykFormTemplate}"  EditEnding="JednostkiDataForm_EditEnding" EditEnded="JednostkiDataForm_EditEnded" AddedNewItem="JednostkiDataForm_AddedNewItem"  DeletingItem="JednostkiDataForm_DeletingItem" />
+                             EditTemplate="{StaticResource JednostkaWindykFormTemplate}" BeginningEdit="JednostkiDataForm_BeginningEdit"
+                             CurrentItemChanged="JednostkiDataForm_CurrentItemChanged" AddingNewItem="JednostkiDataForm_AddingNewItem"
+                             EditEnding="JednostkiDataForm_EditEnding" EditEnded="JednostkiDataForm_EditEnded" AddedNewItem="JednostkiDataForm_AddedNewItem"  DeletingItem="JednostkiDataForm_DeletingItem" />
     </Grid>
 </UserControl>

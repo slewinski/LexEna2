@@ -763,6 +763,7 @@ namespace LexEnaTrs.Web
         public void InsertJednostkaWindykacji(JednostkaWindykacji jednostkaWindykacji)
         {
             ValidateDistributionOffice(jednostkaWindykacji);
+            ValidateRelatedOfficeParent(jednostkaWindykacji);
             if ((jednostkaWindykacji.EntityState != EntityState.Detached))
             {
                 this.ObjectContext.ObjectStateManager.ChangeObjectState(jednostkaWindykacji, EntityState.Added);
@@ -777,6 +778,7 @@ namespace LexEnaTrs.Web
         public void UpdateJednostkaWindykacji(JednostkaWindykacji currentJednostkaWindykacji)
         {
             ValidateDistributionOffice(currentJednostkaWindykacji);
+            ValidateRelatedOfficeParent(currentJednostkaWindykacji);
             this.ObjectContext.JednostkaWindykacji.AttachAsModified(currentJednostkaWindykacji, this.ChangeSet.GetOriginal(currentJednostkaWindykacji));
         }
 
