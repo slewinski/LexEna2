@@ -34,8 +34,8 @@ using System.Runtime.InteropServices;
 //
 // You can specify all the values or you can default the Revision and Build Numbers 
 // by using the '*' as shown below:
-[assembly: AssemblyVersion("2.0.9.3")]
-[assembly: AssemblyFileVersion("2.0.9.3")]
+[assembly: AssemblyVersion("2.0.10.1")]
+[assembly: AssemblyFileVersion("2.0.10.1")]
 // 2.0.0.1 - wersja z importem 
 // 2.0.0.2 - poprawka - odblokowanie konta 
 // 2.0.0.3 Modyfikacja Z_BK_001191_12_2018 - raport potwierdzenia sald dla wniosków egzekucyjnych
@@ -64,3 +64,4 @@ using System.Runtime.InteropServices;
 // 2.0.9.1 - Nr ewid jako nr umowy
 // 2.0.9.2 - Dodanie postanowienie o spłacie.
 // 2.0.9.3 - Dodanie do pozwu informacj których faktur dotyczy nota 
+// 2.0.10.1 - Dodanie podziału między kancelarie  

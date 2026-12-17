@@ -7,6 +7,7 @@ using System.Data.Objects;
 using System.Data.SqlClient;
 using System.Linq;
 using System.ServiceModel.DomainServices.Server;
+using System.Xml.Linq;
 using LexEnaTrs.Web.Models;
 using WienaDB.Models;
 
@@ -34,18 +35,18 @@ namespace LexEnaTrs.Web
                         new SqlParameter("@id", batchId), new SqlParameter("@firma", firma));
                     ObjectContext.Refresh(RefreshMode.StoreWins, batch);
                     ImportSprawBilling import = ReadBatchXml(batch.ImportXml);
-                    int[] ids = ValidateBillingExclusionSelection(batch, import, caseIds);
+                    string selection = ValidateBillingExclusionSelection(batch, import, caseIds);
                     int? exclusionOfficeId = ReadBillingExclusionOffice(batch.Firma);
-                    ExecuteBillingExclusion(batch, import, ids, exclusionOfficeId, out wienaCommitStarted);
+                    int excluded = ExecuteBillingExclusion(batch, selection, caseIds.Length, exclusionOfficeId, out wienaCommitStarted);
 
                     // The source XML retains the original registration signatures.
                     // EZRM is durable in Wiena itself; stale proposals are also checked
                     // against the live symbols by approval if this local commit fails.
-                    int changed = ObjectContext.ExecuteStoreCommand(
+                    // A replay of already committed exclusions must not erase a newer proposal.
+                    if (excluded > 0 && ObjectContext.ExecuteStoreCommand(
                         "UPDATE dbo.BillingImportBatch SET DistributionXml = NULL, DistributionUpdatedAt = NULL " +
                         "WHERE Id = @id AND Firma = @firma AND DistributionState = N'Planning' AND Status IN (N'Completed', N'Partial')",
-                        new SqlParameter("@id", batchId), new SqlParameter("@firma", firma));
-                    if (changed != 1)
+                        new SqlParameter("@id", batchId), new SqlParameter("@firma", firma)) != 1)
                         throw new InvalidOperationException("Nie potwierdzono odświeżenia propozycji po wykluczeniu spraw.");
                     lexTransaction.Commit();
                 }
@@ -59,7 +60,7 @@ namespace LexEnaTrs.Web
             }
         }
 
-        private static int[] ValidateBillingExclusionSelection(BillingImportBatch batch,
+        private static string ValidateBillingExclusionSelection(BillingImportBatch batch,
             ImportSprawBilling import, int[] caseIds)
         {
             if (batch == null || (batch.Status != "Completed" && batch.Status != "Partial") || batch.DistributionState != "Planning")
@@ -68,20 +69,24 @@ namespace LexEnaTrs.Web
                 throw new InvalidOperationException("Zaznacz sprawy do wykluczenia; lista nie może zawierać pustych ani powtórzonych identyfikatorów.");
             if (import == null || import.SprawaDescriptor == null || import.SprawaDescriptor.Any(r => r == null))
                 throw new InvalidOperationException("Brak prawidłowego zapisu źródłowego paczki.");
+
+            // Only IDs come from the client. A merged case must have exactly one
+            // original signature in the persisted batch. Stage no debtor data.
             var imported = import.SprawaDescriptor.Where(r => r.czy_ok && r.WienaCaseId > 0)
-                .GroupBy(r => r.WienaCaseId).ToDictionary(g => g.Key, g => g.ToArray());
-            foreach (int id in caseIds)
+                .ToLookup(r => r.WienaCaseId, r => r.sygn_obciaz);
+            var selection = new XElement("cases");
+            foreach (int id in caseIds.OrderBy(value => value))
             {
-                SprImportDescriptor[] rows;
-                if (!imported.TryGetValue(id, out rows) || rows.Any(r => String.IsNullOrWhiteSpace(r.sygn_obciaz)) ||
-                    rows.Select(r => r.sygn_obciaz).Distinct().Count() != 1)
+                string signature = imported[id].FirstOrDefault();
+                if (String.IsNullOrWhiteSpace(signature) || signature.Length > 16 || imported[id].Any(s => s != signature))
                     throw new InvalidOperationException("Wybrana sprawa nie należy do zapisanych spraw tej paczki albo ma nieprawidłową sygnaturę źródłową.");
+                selection.Add(new XElement("c", new XAttribute("id", id), new XAttribute("s", signature)));
             }
-            return caseIds.OrderBy(id => id).ToArray();
+            return selection.ToString(System.Xml.Linq.SaveOptions.DisableFormatting);
         }
 
-        private static void ExecuteBillingExclusion(BillingImportBatch batch, ImportSprawBilling import,
-            int[] ids, int? exclusionOfficeId, out bool commitStarted)
+        private static int ExecuteBillingExclusion(BillingImportBatch batch, string selection, int expectedCount,
+            int? exclusionOfficeId, out bool commitStarted)
         {
             commitStarted = false;
             using (var wiena = new wiena_centralEntities())
@@ -93,79 +98,114 @@ namespace LexEnaTrs.Web
                 context.ExecuteStoreCommand("SET XACT_ABORT ON; SET ANSI_NULLS ON; SET QUOTED_IDENTIFIER ON; SET ANSI_PADDING ON; SET ANSI_WARNINGS ON; SET CONCAT_NULL_YIELDS_NULL ON; SET ARITHABORT ON; SET NUMERIC_ROUNDABORT OFF;");
                 using (var transaction = connection.BeginTransaction(IsolationLevel.Serializable))
                 {
-                    // Historic duplicates are allowed. Hold the writer lock from
-                    // before MAX(poz) through SaveChanges and commit, as in approval.
-                    context.ExecuteStoreCommand("SELECT TOP (1) ident FROM dbo.sprawa WITH (TABLOCKX, HOLDLOCK)");
+                    // Keep the dictionaries stable without locking sprawa while EF
+                    // resolves the branch, default office and branch-specific symbol.
                     if (!wiena.firma.Any(f => f.ident == batch.BranchId && f.typ_firmy == batch.Firma && f.typ == 1 && f.aktywna == 1))
                         throw new InvalidOperationException("Oddział paczki w Wienie jest nieaktywny lub należy do innej firmy.");
                     if (exclusionOfficeId.HasValue)
                         ValidateBillingExclusionOffice(wiena.firma.SingleOrDefault(f => f.ident == exclusionOfficeId.Value));
                     symbol target = ResolveDistributionSymbol(wiena.symbol.Where(s => s.id_firmy == batch.BranchId).ToList(),
                         batch.BranchId, BillingDistributionExclusionSymbol);
-                    var expected = import.SprawaDescriptor.Where(r => r.czy_ok && r.WienaCaseId > 0)
-                        .GroupBy(r => r.WienaCaseId).ToDictionary(g => g.Key, g => g.First());
-                    var actual = new Dictionary<int, sprawa>();
-                    for (int offset = 0; offset < ids.Length; offset += 500)
-                    {
-                        int[] chunk = ids.Skip(offset).Take(500).ToArray();
-                        foreach (sprawa record in wiena.sprawa.Where(s => chunk.Contains(s.ident)).ToList())
-                            actual.Add(record.ident, record);
-                    }
-                    // Validate the whole selection before assigning any numbers.
-                    foreach (int id in ids)
-                    {
-                        sprawa record;
-                        actual.TryGetValue(id, out record);
-                        ValidateBillingCaseForExclusion(record, batch, expected[id], target);
-                    }
-                    int lastNumber = QueryDistributionNumberingCases(wiena.sprawa, batch.BranchId, target.ident, batch.Year)
-                        .Select(s => (int?)s.poz).Max().GetValueOrDefault();
-                    DateTime modifiedAt = DateTime.Now;
-                    foreach (int id in ids)
-                        lastNumber = ApplyBillingCaseExclusion(actual[id], batch, expected[id], target, lastNumber, modifiedAt, exclusionOfficeId);
-                    wiena.SaveChanges();
+                    if (target.ident <= 0) throw new InvalidOperationException("Nieprawidłowy symbol EZRM w oddziale paczki.");
+                    BuildDistributionSignature(target.oznaczenie, 1, batch.Year);
+
+                    var changed = new SqlParameter("@changed", SqlDbType.Int) { Direction = ParameterDirection.Output };
+                    context.ExecuteStoreCommand(BillingExclusionUpdateSql,
+                        new SqlParameter("@selection", SqlDbType.Xml) { Value = selection },
+                        new SqlParameter("@expectedCount", expectedCount),
+                        new SqlParameter("@branch", batch.BranchId), new SqlParameter("@source", batch.SymbolId),
+                        new SqlParameter("@target", target.ident), new SqlParameter("@book", target.typ),
+                        new SqlParameter("@designation", SqlDbType.VarChar, 10) { Value = target.oznaczenie.Trim() },
+                        new SqlParameter("@year", SqlDbType.SmallInt) { Value = checked((short)batch.Year) },
+                        new SqlParameter("@office", SqlDbType.Int) { Value = (object)exclusionOfficeId ?? DBNull.Value },
+                        changed);
+                    if (!(changed.Value is int) || (int)changed.Value < 0 || (int)changed.Value > expectedCount)
+                        throw new InvalidOperationException("Nie potwierdzono liczby spraw wykluczonych w Wienie.");
                     commitStarted = true;
                     transaction.Commit();
+                    return (int)changed.Value;
                 }
             }
         }
 
-        private static void ValidateBillingCaseForExclusion(sprawa record, BillingImportBatch batch,
-            SprImportDescriptor expected, symbol target)
-        {
-            if (batch == null || expected == null || !expected.czy_ok || expected.WienaCaseId <= 0 ||
-                target == null || target.ident <= 0 || target.id_firmy != batch.BranchId ||
-                !String.Equals((target.oznaczenie ?? String.Empty).Trim(), BillingDistributionExclusionSymbol, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Nieprawidłowe dane sprawy lub symbol EZRM w oddziale paczki.");
-            if (record == null || record.ident != expected.WienaCaseId || record.czyus != 0 || record.id_firmy != batch.BranchId)
-                throw new InvalidOperationException("Sprawa „" + expected.sygn_obciaz + "” została usunięta, przeniesiona albo nie istnieje w oddziale paczki.");
-            // A repeated request after a lost response must not consume another number.
-            if (record.id_symbol == target.ident) return;
-            if (record.id_symbol != batch.SymbolId || record.rok != batch.Year ||
-                record.sygnatura != expected.sygn_obciaz || record.id_kancelarii.GetValueOrDefault() > 0)
-                throw new InvalidOperationException("Sprawa „" + expected.sygn_obciaz + "” nie znajduje się już w poczekalni albo ma przypisaną kancelarię. Odśwież paczkę.");
-        }
+        // One SQL request inside the existing Wiena transaction. The input XML is
+        // unpacked before the first access to sprawa. No TVP type or unique index
+        // is required. The exclusive lock also serializes us with approval.
+        private const string BillingExclusionUpdateSql = @"
+DECLARE @wanted TABLE (CaseId int PRIMARY KEY, Original nvarchar(16) NOT NULL);
+INSERT @wanted (CaseId, Original)
+SELECT c.value('@id', 'int'), c.value('@s', 'nvarchar(16)')
+FROM @selection.nodes('/cases/c') AS x(c);
+IF @@ROWCOUNT <> @expectedCount
+BEGIN
+    RAISERROR(N'Niepełna lista spraw do wykluczenia.', 16, 1);
+    RETURN;
+END;
 
-        private static int ApplyBillingCaseExclusion(sprawa record, BillingImportBatch batch,
-            SprImportDescriptor expected, symbol target, int lastNumber, DateTime modifiedAt, int? exclusionOfficeId)
-        {
-            ValidateBillingCaseForExclusion(record, batch, expected, target);
-            if (exclusionOfficeId.HasValue && exclusionOfficeId.Value <= 0)
-                throw new InvalidOperationException("Nieprawidłowa domyślna kancelaria dla spraw EZRM. Popraw ustawienie w Jednostkach windykacji.");
-            // A retry must retain both the committed signature and the office chosen
-            // at exclusion time, even if the default has since changed.
-            if (record.id_symbol == target.ident) return lastNumber;
-            int number = checked(Math.Max(0, lastNumber) + 1);
-            string signature = BuildDistributionSignature(target.oznaczenie, number, batch.Year);
-            record.id_symbol = target.ident;
-            record.ksiega = target.typ;
-            record.poz = number;
-            record.rok = checked((short)batch.Year);
-            record.sygnatura = signature;
-            if (exclusionOfficeId.HasValue) record.id_kancelarii = exclusionOfficeId.Value;
-            record.d_modyfikacji = modifiedAt;
-            return number;
-        }
+-- Keep retries in the validation set, but allocate positions only within
+-- the waiting-room partition. Compare signatures exactly, including case and spaces.
+DECLARE @valid TABLE (CaseId int PRIMARY KEY, Seq int NULL, OfficeId int NULL);
+INSERT @valid (CaseId, Seq, OfficeId)
+SELECT s.ident, CASE WHEN s.id_symbol <> @target
+                     THEN ROW_NUMBER() OVER (PARTITION BY s.id_symbol ORDER BY s.ident) END,
+       COALESCE(@office, s.id_kancelarii)
+FROM @wanted AS w
+JOIN dbo.sprawa AS s WITH (TABLOCKX, HOLDLOCK) ON s.ident = w.CaseId
+WHERE s.id_firmy = @branch AND s.czyus = 0
+  AND (s.id_symbol = @target OR
+       (s.id_symbol = @source AND s.rok = @year AND ISNULL(s.id_kancelarii, 0) <= 0
+        AND CONVERT(varbinary(32), CONVERT(nvarchar(16), s.sygnatura)) = CONVERT(varbinary(32), w.Original)));
+IF @@ROWCOUNT <> @expectedCount
+BEGIN
+    DECLARE @invalid nvarchar(16);
+    SELECT TOP (1) @invalid = w.Original FROM @wanted AS w
+    WHERE NOT EXISTS (SELECT 1 FROM @valid AS v WHERE v.CaseId = w.CaseId)
+    ORDER BY w.CaseId;
+    RAISERROR(N'Sprawa „%s” nie znajduje się już w poczekalni, ma kancelarię lub została usunięta. Odśwież paczkę.', 16, 1, @invalid);
+    RETURN;
+END;
+
+SELECT @changed = COUNT(*) FROM @valid WHERE Seq IS NOT NULL;
+IF @changed = 0 RETURN;
+
+-- Include deleted rows and historical duplicates. Use bigint until we know
+-- the last signature fits both poz and the 16-character Wiena column.
+DECLARE @last bigint, @suffix varchar(5);
+SELECT @last = ISNULL(MAX(poz), 0) FROM dbo.sprawa
+WHERE id_firmy = @branch AND id_symbol = @target AND rok = @year;
+IF @last < 0 SET @last = 0;
+SET @suffix = '/' + CONVERT(varchar(4), @year);
+IF @last + @changed > 2147483647 OR LEN(@designation + '-' + CONVERT(varchar(20), @last + @changed) + @suffix) > 16
+BEGIN
+    RAISERROR(N'Brak miejsca na kolejne sygnatury EZRM w limicie 16 znaków Wieny.', 16, 1);
+    RETURN;
+END;
+
+UPDATE s
+SET id_symbol = @target, ksiega = @book, poz = @last + v.Seq, rok = @year,
+    sygnatura = @designation + '-' + CONVERT(varchar(20), @last + v.Seq) + @suffix,
+    id_kancelarii = v.OfficeId, d_modyfikacji = GETDATE()
+FROM dbo.sprawa AS s JOIN @valid AS v ON v.CaseId = s.ident
+WHERE v.Seq IS NOT NULL;
+
+-- A legacy trigger may change or skip part of a multi-row update. Verify
+-- persisted assignments before committing, regardless of trigger row counts.
+IF @@ROWCOUNT <> @changed OR EXISTS
+(
+    SELECT 1 FROM @valid AS v WHERE v.Seq IS NOT NULL AND NOT EXISTS
+    (
+        SELECT 1 FROM dbo.sprawa AS s WHERE s.ident = v.CaseId
+          AND s.id_firmy = @branch AND s.czyus = 0 AND s.id_symbol = @target
+          AND s.ksiega = @book AND s.rok = @year AND s.poz = @last + v.Seq
+          AND (s.id_kancelarii = v.OfficeId OR (s.id_kancelarii IS NULL AND v.OfficeId IS NULL))
+          AND CONVERT(varbinary(16), s.sygnatura) =
+              CONVERT(varbinary(16), @designation + '-' + CONVERT(varchar(20), @last + v.Seq) + @suffix)
+    )
+)
+BEGIN
+    RAISERROR(N'Nie potwierdzono zapisu wszystkich sygnatur i kancelarii EZRM. Wycofano wykluczenie.', 16, 1);
+    RETURN;
+END;";
 
         private static string GetBillingImportBatchDisplayXml(BillingImportBatch batch)
         {

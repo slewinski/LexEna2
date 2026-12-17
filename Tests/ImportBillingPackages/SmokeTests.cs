@@ -106,12 +106,12 @@ internal static partial class SmokeTests
         Check("offices sharing a symbol share consecutive numbers and other symbols have independent counters", DistributionCaseCounters);
         Check("invalid decree numbers leave both case and receipt unchanged", DistributionCaseMutationFailure);
         Check("exclusion accepts only trusted imported cases in an editable completed batch", BillingExclusionSelectionGuards);
-        Check("EZRM exclusion continues after historical duplicates, preserves case data and is idempotent", BillingExclusionMutation);
-        Check("EZRM exclusion assigns the configured office without changing financial data or retrying its assignment", BillingExclusionOfficeMutation);
+        Check("EZRM staging sends only selected IDs and exact escaped source signatures", BillingExclusionSelectionPayload);
+        Check("EZRM staging preserves a large unsorted selection in one document", BillingExclusionLargeSelection);
         Check("EZRM default office validation accepts only active Wiena offices", BillingExclusionOfficeValidation);
         Check("EZRM default office changes reject stale configuration and malformed identifiers", BillingExclusionOfficeConfigurationGuards);
         Check("EZRM configuration is restricted to the server-configured company", BillingExclusionOfficeCompanyScope);
-        Check("EZRM exclusion rejects changed source cases and invalid numbering without mutation", BillingExclusionMutationGuards);
+        Check("EZRM staging rejects empty and oversized source signatures before writing", BillingExclusionSignatureGuards);
         Check("first-screen exclusion state comes from live Wiena symbols and preserves XML signatures", BillingExclusionDisplay);
         Check("EZRM signatures remain visible before a proposal, after target changes and for entirely excluded batches", DistributionEzrmSignatureBeforeAllocation);
         Check("signature preview continues per-symbol numbering without changing cases or reserving counters", DistributionSignaturePreviewNumbers);
@@ -2014,8 +2014,9 @@ internal static partial class SmokeTests
         var merged = Copy(import).SprawaDescriptor[0];
         merged.BatchRowNumber = 4;
         import.SprawaDescriptor = import.SprawaDescriptor.Concat(new[] { merged }).ToArray();
-        int[] selected = (int[])Call("ValidateBillingExclusionSelection", batch, import, new[] { 702, 701 });
-        Assert(selected.SequenceEqual(new[] { 701, 702 }), "Selected cases were not sorted or merged rows counted twice.");
+        var selected = ReadExclusionSelection(batch, import, new[] { 702, 701 });
+        Assert(selected.SelectNodes("c").Cast<XmlElement>().Select(c => c.GetAttribute("id")).SequenceEqual(new[] { "701", "702" }),
+            "Selected cases were not sorted or merged rows counted twice.");
         Reject(delegate { Call("ValidateBillingExclusionSelection", null, import, new[] { 701 }); }, "An absent package allowed exclusion.");
         foreach (string state in new[] { "Processing", "Approved", String.Empty, "Unknown" })
         {
@@ -2038,109 +2039,50 @@ internal static partial class SmokeTests
         Reject(delegate { Call("ValidateBillingExclusionSelection", batch, import, new[] { 701 }); }, "Conflicting imported signatures were ignored.");
     }
 
-    private static void BillingExclusionMutation()
+    private static XmlElement ReadExclusionSelection(BillingImportBatch batch, ImportSprawBilling import, int[] ids)
     {
-        BillingImportBatch batch = ApprovalBatch(ApprovalFixture());
-        ImportSprawBilling import = Read(batch.ImportXml);
-        SprImportDescriptor expected = import.SprawaDescriptor[0];
-        string originalXml = Write(import);
-        var source = ApprovalSourceCase();
-        source.kwota = 120.25m;
-        source.nr_ewid = "00001234";
-        source.d_kreacji = new DateTime(2026, 11, 1);
-        var charge = new WienaDB.Models.naleznosc { ident = 3001, id_sprawy = source.ident, kwota = 120.25m };
-        source.naleznosc.Add(charge);
-        var before = PropertySnapshot(source);
-        var chargeBefore = PropertySnapshot(charge);
-        var target = ExclusionSymbol();
-        var existing = new[]
-        {
-            new WienaDB.Models.sprawa { ident = 1, id_firmy = 7, id_symbol = 111, rok = 2026, poz = 10, czyus = 0 },
-            new WienaDB.Models.sprawa { ident = 2, id_firmy = 7, id_symbol = 111, rok = 2026, poz = 15, czyus = 1 },
-            new WienaDB.Models.sprawa { ident = 3, id_firmy = 8, id_symbol = 111, rok = 2026, poz = 900 },
-            new WienaDB.Models.sprawa { ident = 4, id_firmy = 7, id_symbol = 111, rok = 2025, poz = 901 },
-            new WienaDB.Models.sprawa { ident = 5, id_firmy = 7, id_symbol = 111, rok = 2026, poz = 15, czyus = 0 },
-            new WienaDB.Models.sprawa { ident = 6, id_firmy = 7, id_symbol = 111, rok = 2026, poz = 10, czyus = 1 }
-        };
-        var originalCases = existing.Select(PropertySnapshot).ToArray();
-        var numbering = (IQueryable<WienaDB.Models.sprawa>)Call("QueryDistributionNumberingCases", existing.AsQueryable(), 7, 111, 2026);
-        int last = numbering.Select(s => (int?)s.poz).Max().GetValueOrDefault();
-        DateTime at = new DateTime(2026, 11, 16, 14, 0, 0);
-        last = (int)Call("ApplyBillingCaseExclusion", source, batch, expected, target, last, at, null);
-        Equal(16, last, "EZRM numbering reused a deleted number or used another branch/year.");
-        Equal("EZRM-16/2026", source.sygnatura, "The case did not receive the next EZRM signature.");
-        Equal((int?)111, source.id_symbol, "The case did not receive the EZRM dictionary identifier.");
-        Equal(3, source.ksiega, "The case book did not follow the EZRM symbol.");
-        Equal(at, source.d_modyfikacji, "The exclusion did not record modification time.");
-        AssertUnchangedProperties(source, before, "id_symbol", "ksiega", "poz", "rok", "sygnatura", "d_modyfikacji");
-        AssertUnchangedProperties(charge, chargeBefore);
-        Equal(originalXml, Write(import), "Exclusion overwrote original XML registration data.");
-        var committed = PropertySnapshot(source);
-        Equal(last, (int)Call("ApplyBillingCaseExclusion", source, batch, expected, target, last, at.AddDays(1), null),
-            "A retried exclusion consumed a new number.");
-        AssertUnchangedProperties(source, committed);
-        var second = ApprovalSourceCase();
-        second.ident = 702;
-        second.sygnatura = import.SprawaDescriptor[1].sygn_obciaz;
-        second.poz = 2;
-        last = (int)Call("ApplyBillingCaseExclusion", second, batch, import.SprawaDescriptor[1], target, last, at, null);
-        Equal(17, last, "The next excluded case restarted the common EZRM counter.");
-        Equal("EZRM-17/2026", second.sygnatura, "The next excluded case has an inconsistent signature.");
-        for (int i = 0; i < existing.Length; i++) AssertUnchangedProperties(existing[i], originalCases[i]);
+        var xml = new XmlDocument();
+        xml.LoadXml((string)Call("ValidateBillingExclusionSelection", batch, import, ids));
+        Equal("cases", xml.DocumentElement.Name, "The SQL selection has an unexpected document root.");
+        return xml.DocumentElement;
     }
 
-    private static void BillingExclusionOfficeMutation()
+    private static void BillingExclusionSelectionPayload()
     {
         BillingImportBatch batch = ApprovalBatch(ApprovalFixture());
         ImportSprawBilling import = Read(batch.ImportXml);
-        SprImportDescriptor expected = import.SprawaDescriptor[0];
-        string originalXml = Write(import);
-        var target = ExclusionSymbol();
-        var source = ApprovalSourceCase();
-        source.kwota = 120.25m;
-        source.nr_ewid = "00001234";
-        source.d_kreacji = new DateTime(2026, 11, 1);
-        var charge = new WienaDB.Models.naleznosc { ident = 3001, id_sprawy = source.ident, kwota = 120.25m };
-        source.naleznosc.Add(charge);
-        var before = PropertySnapshot(source);
-        var chargeBefore = PropertySnapshot(charge);
-        DateTime at = new DateTime(2026, 11, 25, 14, 0, 0);
-        int last = (int)Call("ApplyBillingCaseExclusion", source, batch, expected, target, 15, at, (int?)9901);
-        Equal(16, last, "The office setting changed the EZRM number increment.");
-        Equal("EZRM-16/2026", source.sygnatura, "Office assignment did not retain the next EZRM signature.");
-        Equal((int?)9901, source.id_kancelarii, "The new EZRM case did not receive the configured Wiena office.");
-        Equal(at, source.d_modyfikacji, "Office assignment did not use the exclusion modification time.");
-        AssertUnchangedProperties(source, before, "id_symbol", "ksiega", "poz", "rok", "sygnatura", "d_modyfikacji", "id_kancelarii");
-        AssertUnchangedProperties(charge, chargeBefore);
-        Equal(originalXml, Write(import), "The default office altered the original imported XML.");
+        var row = import.SprawaDescriptor[0];
+        row.sygn_obciaz = "Ł&<\"'>-1234/2026";
+        row.CurrentWienaSignature = "EZRM-11/2026";
+        var before = Write(import);
+        var selected = ReadExclusionSelection(batch, import, new[] { 701 });
+        Assert(selected.Attributes.Count == 0 && selected.ChildNodes.Count == 1,
+            "The exclusion request included unselected cases or batch data.");
+        var entry = selected.FirstChild as XmlElement;
+        Assert(entry != null && entry.Name == "c" && entry.Attributes.Count == 2 && !entry.HasChildNodes,
+            "The SQL payload should contain only the case ID and original signature, without debtor or charge details.");
+        Equal("701", entry.GetAttribute("id"), "The SQL request replaced the Wiena case ID with the import row number.");
+        Equal(row.sygn_obciaz, entry.GetAttribute("s"), "The trusted source signature was changed or replaced by the current display value.");
+        Equal(before, Write(import), "Preparing the exclusion rewrote the original import data.");
+    }
 
-        var committed = PropertySnapshot(source);
-        foreach (int? currentDefault in new int?[] { 9901, 9902, null })
+    private static void BillingExclusionLargeSelection()
+    {
+        BillingImportBatch batch = ApprovalBatch(ApprovalFixture());
+        var ids = Enumerable.Range(1, 2501).Reverse().ToArray();
+        var import = new ImportSprawBilling
         {
-            Equal(last, (int)Call("ApplyBillingCaseExclusion", source, batch, expected, target, last, at.AddDays(1), currentDefault),
-                "A retry after changing or clearing the default consumed another EZRM number.");
-            AssertUnchangedProperties(source, committed);
-        }
-
-        foreach (int? emptyOffice in new int?[] { null, 0 })
+            SprawaDescriptor = ids.Select(id => new SprImportDescriptor
+                { WienaCaseId = id, czy_ok = true, sygn_obciaz = "POC-" + id + "/2026" }).ToArray()
+        };
+        var selected = ReadExclusionSelection(batch, import, ids);
+        var entries = selected.SelectNodes("c").Cast<XmlElement>().ToArray();
+        Equal(ids.Length, entries.Length, "The full SQL selection was truncated or duplicated.");
+        for (int i = 0; i < entries.Length; i++)
         {
-            var legacy = ApprovalSourceCase();
-            legacy.id_kancelarii = emptyOffice;
-            int legacyLast = (int)Call("ApplyBillingCaseExclusion", legacy, batch, expected, target, 20, at, null);
-            Equal(emptyOffice, legacy.id_kancelarii, "An unconfigured default changed the former unassigned-office representation.");
-            var legacyCommitted = PropertySnapshot(legacy);
-            Equal(legacyLast, (int)Call("ApplyBillingCaseExclusion", legacy, batch, expected, target, legacyLast, at.AddDays(1), (int?)9901),
-                "A legacy EZRM retry consumed another number after configuring a default.");
-            AssertUnchangedProperties(legacy, legacyCommitted);
-        }
-
-        foreach (int invalidOffice in new[] { 0, -1 })
-        {
-            var unchanged = ApprovalSourceCase();
-            var original = PropertySnapshot(unchanged);
-            Reject(delegate { Call("ApplyBillingCaseExclusion", unchanged, batch, expected, target, 15, at, (int?)invalidOffice); },
-                "An invalid configured office was accepted for a new EZRM case.");
-            AssertUnchangedProperties(unchanged, original);
+            string id = (i + 1).ToString(CultureInfo.InvariantCulture);
+            Equal(id, entries[i].GetAttribute("id"), "A case disappeared or was placed out of order in a large selection.");
+            Equal("POC-" + id + "/2026", entries[i].GetAttribute("s"), "A case was paired with another case's signature.");
         }
     }
 
@@ -2200,41 +2142,16 @@ internal static partial class SmokeTests
                 "A request could access another company's EZRM configuration.");
     }
 
-    private static void BillingExclusionMutationGuards()
+    private static void BillingExclusionSignatureGuards()
     {
         BillingImportBatch batch = ApprovalBatch(ApprovalFixture());
-        SprImportDescriptor expected = Read(batch.ImportXml).SprawaDescriptor[0];
-        foreach (Action<WienaDB.Models.sprawa> change in new Action<WienaDB.Models.sprawa>[]
+        ImportSprawBilling import = Read(batch.ImportXml);
+        foreach (string invalid in new[] { null, String.Empty, "  ", "POC-12345678/2026" })
         {
-            s => s.ident = 9999, s => s.id_firmy = 8, s => s.czyus = 1, s => s.id_symbol = 222,
-            s => s.rok = 2025, s => s.sygnatura = "POC-999/2026", s => s.id_kancelarii = 9015
-        })
-        {
-            var source = ApprovalSourceCase();
-            change(source);
-            var before = PropertySnapshot(source);
-            Reject(delegate { Call("ApplyBillingCaseExclusion", source, batch, expected, ExclusionSymbol(), 10, DateTime.Now, null); },
-                "A changed case outside the original waiting room could be excluded.");
-            AssertUnchangedProperties(source, before);
+            import.SprawaDescriptor[1].sygn_obciaz = invalid;
+            Reject(delegate { Call("ValidateBillingExclusionSelection", batch, import, new[] { 701, 702 }); },
+                "A missing or overlong waiting-room signature could reach SQL and be truncated.");
         }
-        Reject(delegate { Call("ApplyBillingCaseExclusion", null, batch, expected, ExclusionSymbol(), 10, DateTime.Now, null); }, "A missing source case was accepted.");
-        foreach (int last in new[] { Int32.MaxValue, 999999 })
-        {
-            var source = ApprovalSourceCase();
-            var before = PropertySnapshot(source);
-            bool rejected = false;
-            try { Call("ApplyBillingCaseExclusion", source, batch, expected, ExclusionSymbol(), last, DateTime.Now, null); }
-            catch (OverflowException) { rejected = last == Int32.MaxValue; }
-            catch (InvalidOperationException) { rejected = last != Int32.MaxValue; }
-            Assert(rejected, "Invalid EZRM numbering was accepted.");
-            AssertUnchangedProperties(source, before);
-        }
-        var target = ExclusionSymbol();
-        target.oznaczenie = "OTHER";
-        Reject(delegate { Call("ApplyBillingCaseExclusion", ApprovalSourceCase(), batch, expected, target, 0, DateTime.Now, null); }, "A non-EZRM symbol excluded a case.");
-        target = ExclusionSymbol();
-        target.id_firmy = 8;
-        Reject(delegate { Call("ApplyBillingCaseExclusion", ApprovalSourceCase(), batch, expected, target, 0, DateTime.Now, null); }, "EZRM from another branch was accepted.");
     }
 
     private static void BillingExclusionDisplay()
